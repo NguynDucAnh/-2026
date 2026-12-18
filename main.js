@@ -15,6 +15,29 @@
     const DEFAULT_YOUTUBE_URL = 'https://www.youtube.com/watch?v=QxXYWMIQAcQ&t=100s';
     const DEFAULT_START_SECONDS = 100;
     const MILESTONE_HEARTS = 19;
+    const THEME_STORAGE_KEY = 'letter_1912_theme';
+
+    const THEME_CONFIG = {
+        valentime: {
+            metaColor: '#F3ECE9',
+            defaultHeartMaterial: 'pearl',
+            confettiColors: ['#DA0000', '#F4C88E', '#FFADAD', '#FAF5F0']
+        },
+        candlelight: {
+            metaColor: '#120E11',
+            defaultHeartMaterial: 'gold',
+            confettiColors: ['#E8C47C', '#E85D75', '#F9E4A4', '#FAF2E8']
+        },
+        blush: {
+            metaColor: '#FAF0F3',
+            defaultHeartMaterial: 'rose',
+            confettiColors: ['#C81D4E', '#F2A8BF', '#E5A98A', '#FFF4F7']
+        }
+    };
+
+    let activeTheme = 'valentime';
+    let userPickedHeartMaterial = false;
+    let applyHeartPresetUI = () => {};
 
     const HEART_TINTS = {
         pearl: {
@@ -125,15 +148,24 @@
     function boot3DEngine(api) {
         if (webglActive || !api || typeof api.init !== 'function') return false;
         try {
+            const initialTheme = document.documentElement.getAttribute('data-theme') || 'valentime';
+            const themeCfg = THEME_CONFIG[initialTheme] || THEME_CONFIG.valentime;
             const ok = api.init({
                 bgCanvas: '#bg-canvas',
                 heroCanvas: '#hero-3d-canvas',
                 keepsakeCanvas: '#keepsake-3d-canvas',
-                initialMaterial: 'pearl'
+                initialMaterial: themeCfg.defaultHeartMaterial,
+                initialTheme: initialTheme
             });
             if (ok) {
                 webglActive = true;
                 document.body.classList.add('has-webgl-3d');
+                if (typeof api.setTheme === 'function') {
+                    api.setTheme(activeTheme);
+                }
+                if (!userPickedHeartMaterial) {
+                    applyHeartPresetUI(themeCfg.defaultHeartMaterial, false);
+                }
                 return true;
             }
         } catch (err) {
@@ -266,7 +298,77 @@
     }
 
     /* ======================================================================
-       3. DESKTOP LIQUID SMOOTH SCROLL (LENIS + GSAP TICKER)
+       2B. LUXURY 3-THEME GEMSTONE SWITCHER (VALENTIME / CANDLELIGHT / BLUSH)
+       ====================================================================== */
+    function initThemeSwitcher() {
+        const switcher = document.getElementById('theme-switcher');
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        const root = document.documentElement;
+        let transitionTimer = null;
+
+        const buttons = switcher
+            ? Array.from(switcher.querySelectorAll('[data-theme-choice]'))
+            : [];
+
+        function getInitialTheme() {
+            const attr = root.getAttribute('data-theme');
+            if (attr && THEME_CONFIG[attr]) return attr;
+            try {
+                const saved = localStorage.getItem(THEME_STORAGE_KEY);
+                if (saved && THEME_CONFIG[saved]) return saved;
+            } catch (e) {}
+            return 'valentime';
+        }
+
+        function applyTheme(key, interactive) {
+            const themeKey = THEME_CONFIG[key] ? key : 'valentime';
+            const cfg = THEME_CONFIG[themeKey];
+            activeTheme = themeKey;
+
+            if (interactive && !prefersReducedMotion()) {
+                root.classList.add('theme-transitioning');
+                if (transitionTimer) clearTimeout(transitionTimer);
+                transitionTimer = setTimeout(() => {
+                    root.classList.remove('theme-transitioning');
+                }, 540);
+            }
+
+            root.setAttribute('data-theme', themeKey);
+            if (metaTheme) metaTheme.setAttribute('content', cfg.metaColor);
+
+            if (interactive) {
+                try {
+                    localStorage.setItem(THEME_STORAGE_KEY, themeKey);
+                } catch (e) {}
+            }
+
+            buttons.forEach((btn) => {
+                const isSelected = btn.getAttribute('data-theme-choice') === themeKey;
+                btn.classList.toggle('is-active', isSelected);
+                btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
+
+            if (window.Valentime3D && typeof window.Valentime3D.setTheme === 'function') {
+                window.Valentime3D.setTheme(themeKey);
+            }
+
+            if (!userPickedHeartMaterial) {
+                applyHeartPresetUI(cfg.defaultHeartMaterial, interactive);
+            }
+        }
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.getAttribute('data-theme-choice');
+                if (chosen) applyTheme(chosen, true);
+            });
+        });
+
+        applyTheme(getInitialTheme(), false);
+    }
+
+    /* ======================================================================
+       3. DESKTOP LIQUID SMOOTH SCROLL (LENIS + GSAP SCROLLTO / TICKER)
        ====================================================================== */
     let lenisInstance = null;
 
@@ -275,6 +377,18 @@
             lenisInstance.scrollTo(target, {
                 offset: offsetY || 0,
                 duration: 1.2
+            });
+            return;
+        }
+        if (!prefersReducedMotion() && window.gsap && window.ScrollToPlugin) {
+            window.gsap.to(window, {
+                duration: 1.05,
+                scrollTo: {
+                    y: target,
+                    offsetY: offsetY ? Math.abs(offsetY) : 0,
+                    autoKill: true
+                },
+                ease: 'power3.inOut'
             });
             return;
         }
@@ -903,14 +1017,14 @@
         window.addEventListener('scroll', updateScrollDrivenState, { passive: true });
         updateScrollDrivenState();
 
-        // Smooth Lenis anchor links on desktop
+        // Smooth Lenis / GSAP ScrollTo anchor links
         document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
             anchor.addEventListener('click', (event) => {
                 const href = anchor.getAttribute('href');
                 if (!href || href.length < 2) return;
                 const dest = document.querySelector(href);
                 if (!dest) return;
-                if (lenisInstance) {
+                if (lenisInstance || (!prefersReducedMotion() && window.gsap && window.ScrollToPlugin)) {
                     event.preventDefault();
                     scrollToTarget(dest, -72);
                 }
@@ -1023,7 +1137,11 @@
         if (prefersReducedMotion()) {
             revealAllStoryText();
         } else if (window.gsap && window.ScrollTrigger) {
-            window.gsap.registerPlugin(window.ScrollTrigger);
+            if (window.ScrollToPlugin) {
+                window.gsap.registerPlugin(window.ScrollTrigger, window.ScrollToPlugin);
+            } else {
+                window.gsap.registerPlugin(window.ScrollTrigger);
+            }
 
             // Scrubbed GPU-only Hero Parallax
             if (heroStage) {
@@ -1158,27 +1276,34 @@
 
         if (swatchGroup && keepsakeStage) {
             const buttons = Array.from(swatchGroup.querySelectorAll('[data-tint]'));
+
+            applyHeartPresetUI = function (key, update3D) {
+                const cfg = HEART_TINTS[key];
+                if (!cfg) return;
+
+                keepsakeStage.style.setProperty('--heart-core-a', cfg.coreA);
+                keepsakeStage.style.setProperty('--heart-core-b', cfg.coreB);
+                keepsakeStage.style.setProperty('--heart-core-c', cfg.coreC);
+                keepsakeStage.style.setProperty('--heart-vein', cfg.vein);
+                keepsakeStage.style.setProperty('--heart-aura', cfg.aura);
+
+                if (update3D !== false && window.Valentime3D && typeof window.Valentime3D.setMaterial === 'function') {
+                    window.Valentime3D.setMaterial(key);
+                }
+
+                buttons.forEach((b) => {
+                    const active = b.dataset.tint === key;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            };
+
             buttons.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const key = btn.dataset.tint;
-                    const cfg = HEART_TINTS[key];
-                    if (!cfg) return;
-
-                    keepsakeStage.style.setProperty('--heart-core-a', cfg.coreA);
-                    keepsakeStage.style.setProperty('--heart-core-b', cfg.coreB);
-                    keepsakeStage.style.setProperty('--heart-core-c', cfg.coreC);
-                    keepsakeStage.style.setProperty('--heart-vein', cfg.vein);
-                    keepsakeStage.style.setProperty('--heart-aura', cfg.aura);
-
-                    if (window.Valentime3D && typeof window.Valentime3D.setMaterial === 'function') {
-                        window.Valentime3D.setMaterial(key);
-                    }
-
-                    buttons.forEach((b) => {
-                        const active = b === btn;
-                        b.classList.toggle('is-active', active);
-                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-                    });
+                    if (!key || !HEART_TINTS[key]) return;
+                    userPickedHeartMaterial = true;
+                    applyHeartPresetUI(key, true);
                 });
             });
         }
@@ -1188,6 +1313,75 @@
         let loveCount = 0;
         let lastMsgIndex = -1;
         let toastTimer = null;
+        let heartConfettiShape = null;
+
+        function getConfettiShapes() {
+            if (typeof window.confetti !== 'function') return ['circle'];
+            if (!heartConfettiShape && typeof window.confetti.shapeFromPath === 'function') {
+                try {
+                    heartConfettiShape = window.confetti.shapeFromPath({
+                        path: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+                    });
+                } catch (e) {
+                    heartConfettiShape = null;
+                }
+            }
+            return heartConfettiShape ? [heartConfettiShape, 'circle'] : ['circle'];
+        }
+
+        function fireConfettiBurst(originX, originY, isMilestone) {
+            if (prefersReducedMotion() || typeof window.confetti !== 'function') return;
+            const cfg = THEME_CONFIG[activeTheme] || THEME_CONFIG.valentime;
+            const shapes = getConfettiShapes();
+            const vw = Math.max(1, window.innerWidth);
+            const vh = Math.max(1, window.innerHeight);
+
+            if (isMilestone) {
+                const fireSalvo = () => {
+                    window.confetti({
+                        particleCount: 38,
+                        angle: 62,
+                        spread: 60,
+                        startVelocity: 48,
+                        origin: { x: 0.08, y: 0.72 },
+                        colors: cfg.confettiColors,
+                        shapes: shapes,
+                        scalar: 1.15,
+                        zIndex: 155
+                    });
+                    window.confetti({
+                        particleCount: 38,
+                        angle: 118,
+                        spread: 60,
+                        startVelocity: 48,
+                        origin: { x: 0.92, y: 0.72 },
+                        colors: cfg.confettiColors,
+                        shapes: shapes,
+                        scalar: 1.15,
+                        zIndex: 155
+                    });
+                };
+                fireSalvo();
+                setTimeout(fireSalvo, 280);
+                return;
+            }
+
+            window.confetti({
+                particleCount: 18,
+                spread: 68,
+                startVelocity: 26,
+                gravity: 0.78,
+                ticks: 130,
+                origin: {
+                    x: Math.max(0.05, Math.min(0.95, originX / vw)),
+                    y: Math.max(0.1, Math.min(0.92, originY / vh))
+                },
+                colors: cfg.confettiColors,
+                shapes: shapes,
+                scalar: 0.95,
+                zIndex: 155
+            });
+        }
 
         const sweetMessages = [
             'Yêu Cá nhất! 💛',
@@ -1273,6 +1467,8 @@
                 window.Valentime3D.pulseHeart('both');
             }
 
+            fireConfettiBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, true);
+
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             spawnHeartFireworks(vw * 0.25, vh * 0.36, 14);
@@ -1303,6 +1499,7 @@
             const cy = rect.top + rect.height / 2;
 
             spawnGoldenRipple(cx, cy);
+            fireConfettiBurst(cx, cy, false);
             spawnHeartFireworks(cx, cy, 16);
             spawnSweetNote(cx, cy);
 
@@ -1337,6 +1534,8 @@
        ====================================================================== */
     function init() {
         initPreloader();
+        initHeartStudioAndLove();
+        initThemeSwitcher();
         init3DOrchestration();
         initMagneticCursor();
         initCursorGlowButtons();
@@ -1345,7 +1544,6 @@
         initCassetteMusicDeck();
         initGallery();
         initNavigationAndMotion();
-        initHeartStudioAndLove();
     }
 
     if (document.readyState === 'loading') {

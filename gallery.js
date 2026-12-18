@@ -1,26 +1,50 @@
 /**
- * gallery.js — 19/12 Anniversary True Chronological Timeline Gallery & Cinema Lightbox
+ * gallery.js — 19/12 Anniversary True Chronological Timeline Gallery & Private Cinema Slideshow
  * Exposes window.LetterGallery
  * Depends on window.LETTER_PHOTOS (from ./photos.js)
- * Zero photo numbering (#01..#52 removed across cards, cameos, filmstrip, lightbox)
+ * Zero photo numbering (#01..#52) & zero total photo counts anywhere
  */
 (function (global) {
   'use strict';
 
-  var SLIDESHOW_MS = 4200;
   var TILT_PATTERN = [-2.2, 1.7, -1.2, 2.0, -1.8, 1.3, -2.4, 1.6, -1.0, 1.9, -1.5, 1.1];
+  var HUD_IDLE_MS = 3200;
+  var SWIPE_X_THRESHOLD = 54;
+  var SWIPE_Y_CLOSE_THRESHOLD = 95;
+  var DOUBLE_TAP_MS = 300;
+
+  var SPEED_PRESETS = [
+    { key: 'medium', label: 'Vừa',   ms: 4200 },
+    { key: 'fast',   label: 'Nhanh', ms: 2800 },
+    { key: 'slow',   label: 'Chậm',  ms: 6200 }
+  ];
+
+  var HEART_GLYPHS = ['💛', '❤', '💛', '✦', '❤', '💛', '✧'];
 
   var state = {
     initialized: false,
     photos: [],
-    view: 'timeline',    // 'timeline' (default) | 'polaroid'
-    filter: 'all',       // 'all' | 'portrait' | 'landscape'
+    view: 'timeline',      // 'timeline' (default) | 'polaroid'
+    filter: 'all',         // 'all' | 'portrait' | 'landscape'
     lightboxOpen: false,
-    activeIndex: 0,      // 0-based index in state.photos
-    navIndices: [],      // 0-based indices currently navigable in lightbox
-    navPos: 0,           // position inside navIndices
+    activeIndex: 0,        // 0-based index in state.photos
+    navIndices: [],        // 0-based indices currently navigable in lightbox
+    navPos: 0,             // position inside navIndices
     isSlideshow: false,
     slideshowTimer: null,
+    speedIndex: 0,         // index into SPEED_PRESETS (default: 'Vừa' 4200ms)
+    activeBuffer: 'b',     // alternates 'a' / 'b' on each slide (first open switches to 'a')
+    hasLoadedFirstSlide: false,
+    renderSeq: 0,
+    kbCounter: 0,
+    lastChapterTitle: '',
+    chapterPulseTimer: null,
+    spinnerDelayTimer: null,
+    hudTimer: null,
+    hudHidden: false,
+    hudHovering: false,
+    lastPointerMoveTs: 0,
+    musicUnsub: null,
     lastFocusedEl: null
   };
 
@@ -31,26 +55,49 @@
     viewToggle: null,
     slideshowBtn: null,
     lightbox: null,
-    lbBackdropImg: null,
+    lbBackdropA: null,
+    lbBackdropB: null,
+    lbTopbar: null,
+    lbChapterBadge: null,
     lbChapter: null,
     lbDate: null,
-    lbSlideshowBtn: null,
+    lbMusicBtn: null,
+    lbFullscreenBtn: null,
     lbCloseBtn: null,
     lbStage: null,
+    lbFrame: null,
+    lbLayerA: null,
+    lbLayerB: null,
+    lbImgA: null,
+    lbImgB: null,
     lbPrevBtn: null,
     lbNextBtn: null,
-    lbImg: null,
     lbSpinner: null,
+    lbHeartsLayer: null,
+    lbBottombar: null,
+    lbDock: null,
+    lbDockPrevBtn: null,
+    lbDockNextBtn: null,
+    lbSlideshowBtn: null,
+    lbSpeedBtn: null,
+    lbHeartBtn: null,
     lbProgressBar: null,
     lbThumbstrip: null
   };
 
   var touchState = {
     active: false,
+    axis: null,
     startX: 0,
     startY: 0,
     dx: 0,
-    dy: 0
+    dy: 0,
+    moved: false,
+    startedOnImage: false,
+    lastTapTime: 0,
+    lastTapX: 0,
+    lastTapY: 0,
+    singleTapTimer: null
   };
 
   var preloadCache = Object.create(null);
@@ -85,10 +132,21 @@
     return photos.slice(0, 8);
   }
 
+  function getCurrentSpeed() {
+    return SPEED_PRESETS[state.speedIndex] || SPEED_PRESETS[0];
+  }
+
   function normalizeView(mode) {
     if (mode === 'polaroid') return 'polaroid';
-    // Treat 'timeline', 'masonry', or any fallback as 'timeline' (strict chronological left-to-right)
     return 'timeline';
+  }
+
+  function isFullscreenSupported() {
+    return Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  }
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
 
   function injectBaseStyles() {
@@ -112,43 +170,89 @@
       '.lg-img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.025); transition: opacity 0.48s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }',
       '.lg-img.is-loaded { opacity: 1; transform: scale(1); }',
       '.lg-caption { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 4px 2px; font-size: 0.8rem; opacity: 0.78; }',
-      '.lg-lightbox { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0.3s ease; color: #faf4ec; font-family: inherit; }',
+
+      /* Cinema Lightbox structural base (prepended so styles.css wins cascade) */
+      '.lg-lightbox { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.36s ease, visibility 0.36s ease; color: #faf4ec; font-family: inherit; overflow: hidden; --slide-duration: 4200ms; }',
       '.lg-lightbox.is-open { opacity: 1; visibility: visible; pointer-events: auto; }',
-      '.lg-backdrop { position: absolute; inset: 0; background: #0e0a0d; overflow: hidden; }',
-      '.lg-backdrop-img { position: absolute; inset: -32px; background-size: cover; background-position: center; filter: blur(36px) saturate(1.15) brightness(0.32); transform: scale(1.08); transition: background-image 0.35s ease; }',
-      '.lg-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(16, 11, 14, 0.35) 0%, rgba(10, 7, 9, 0.84) 100%); }',
-      '.lg-topbar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: linear-gradient(180deg, rgba(12, 8, 11, 0.78), rgba(12, 8, 11, 0)); }',
-      '.lg-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }',
-      '.lg-chapter-label { font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #f4c88e; font-size: 0.92rem; }',
-      '.lg-meta-date { font-size: 0.84rem; color: rgba(250, 244, 236, 0.86); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(244, 200, 142, 0.32); background: rgba(255, 248, 238, 0.07); }',
+      '.lg-backdrop { position: absolute; inset: 0; background: #0c090b; overflow: hidden; }',
+      '.lg-backdrop-img { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(42px) saturate(1.25) brightness(0.42); transform: scale(1.1); opacity: 0; transition: opacity 0.95s ease; will-change: opacity; }',
+      '.lg-backdrop-img.is-active { opacity: 1; }',
+      '.lg-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(14, 10, 13, 0.24) 0%, rgba(10, 7, 10, 0.84) 100%); }',
+
+      '.lg-topbar { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 12px; transition: opacity 0.38s ease, transform 0.38s ease; }',
+      '.lg-chapter-badge { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 999px; background: rgba(16, 13, 18, 0.62); border: 1px solid rgba(244, 200, 142, 0.26); backdrop-filter: blur(16px); transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease; }',
+      '.lg-chapter-badge.is-chapter-changed { border-color: rgba(244, 200, 142, 0.85); box-shadow: 0 0 24px rgba(244, 200, 142, 0.32); transform: scale(1.03); }',
+      '.lg-chapter-diamond { width: 7px; height: 7px; transform: rotate(45deg); background: #da0000; box-shadow: 0 0 0 2px rgba(244, 200, 142, 0.45); flex-shrink: 0; }',
+      '.lg-chapter-label { font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #f4c88e; font-size: 0.88rem; }',
+      '.lg-meta-sep { opacity: 0.45; }',
+      '.lg-meta-date { font-size: 0.82rem; color: rgba(250, 244, 236, 0.88); }',
       '.lg-actions { display: flex; align-items: center; gap: 8px; }',
-      '.lg-btn { appearance: none; border: 1px solid rgba(244, 200, 142, 0.34); background: rgba(24, 18, 22, 0.72); color: #faf4ec; border-radius: 999px; padding: 8px 14px; font-size: 0.84rem; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(12px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
-      '.lg-btn:hover { background: rgba(244, 200, 142, 0.18); border-color: rgba(244, 200, 142, 0.65); }',
-      '.lg-btn:focus-visible, .lg-nav:focus-visible, .lg-thumb-btn:focus-visible { outline: 2px solid #f4c88e; outline-offset: 2px; }',
-      '.lg-lightbox.is-slideshow .lg-slideshow-toggle { background: rgba(218, 0, 0, 0.28); border-color: #f4c88e; color: #fff5df; }',
-      '.lg-close { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 1.1rem; }',
-      '.lg-stage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 64px; touch-action: pan-y; user-select: none; }',
-      '.lg-frame { position: relative; max-width: 100%; max-height: 100%; display: flex; align-items: center; justify-content: center; }',
-      '.lg-full-img { display: block; max-width: min(92vw, 1240px); max-height: calc(100vh - 178px); width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 244, 232, 0.12); opacity: 0; transform: scale(0.985); transition: opacity 0.28s ease, transform 0.32s ease; }',
-      '.lg-full-img.is-ready { opacity: 1; transform: scale(1); }',
-      '.lg-spinner { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(244, 200, 142, 0.22); border-top-color: #f4c88e; opacity: 0; pointer-events: none; animation: lg-spin 0.8s linear infinite; transition: opacity 0.2s ease; }',
+      '.lg-btn, .lg-dock-btn, .lg-dock-pill { appearance: none; border: 1px solid rgba(244, 200, 142, 0.28); background: rgba(18, 15, 22, 0.68); color: #faf4ec; border-radius: 999px; padding: 8px 14px; font-size: 0.84rem; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; backdrop-filter: blur(14px); transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease; }',
+      '.lg-btn:hover, .lg-dock-btn:hover, .lg-dock-pill:hover { background: rgba(244, 200, 142, 0.16); border-color: rgba(244, 200, 142, 0.62); }',
+      '.lg-btn:focus-visible, .lg-dock-btn:focus-visible, .lg-dock-pill:focus-visible, .lg-nav:focus-visible, .lg-thumb-btn:focus-visible { outline: 2px solid #f4c88e; outline-offset: 2px; }',
+      '.lg-music-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }',
+      '.lg-music-eq i { display: block; width: 2px; height: 4px; background: #f4c88e; border-radius: 2px; transition: height 0.2s ease; }',
+      '.lg-music-btn.is-playing .lg-music-eq i:nth-child(1) { animation: lg-eq 0.72s ease-in-out infinite alternate; }',
+      '.lg-music-btn.is-playing .lg-music-eq i:nth-child(2) { animation: lg-eq 0.56s ease-in-out 0.15s infinite alternate; }',
+      '.lg-music-btn.is-playing .lg-music-eq i:nth-child(3) { animation: lg-eq 0.82s ease-in-out 0.28s infinite alternate; }',
+      '@keyframes lg-eq { from { height: 3px; } to { height: 12px; } }',
+      '.lg-fullscreen-btn, .lg-close { width: 38px; height: 38px; padding: 0; font-size: 1rem; }',
+
+      '.lg-stage { position: relative; z-index: 3; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 68px; touch-action: none; user-select: none; overflow: hidden; }',
+      '.lg-frame { position: relative; width: 100%; height: 100%; max-width: min(92vw, 1260px); display: flex; align-items: center; justify-content: center; transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) scale(var(--drag-scale, 1)); opacity: var(--drag-opacity, 1); transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; will-change: transform, opacity; }',
+      '.lg-frame.is-dragging { transition: none !important; }',
+      '.lg-slide-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.985); pointer-events: none; transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }',
+      '.lg-slide-layer.is-active { opacity: 1; transform: scale(1); z-index: 2; }',
+      '.lg-slide-layer.is-active .lg-full-img { pointer-events: auto; }',
+      '.lg-full-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 26px 76px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(244, 200, 142, 0.16); pointer-events: none; will-change: transform; }',
+      '.lg-lightbox.is-slideshow-playing .lg-slide-layer.is-active.kb-dir-0 .lg-full-img { animation: lg-kb-0 var(--slide-duration, 4200ms) ease-out forwards; }',
+      '.lg-lightbox.is-slideshow-playing .lg-slide-layer.is-active.kb-dir-1 .lg-full-img { animation: lg-kb-1 var(--slide-duration, 4200ms) ease-out forwards; }',
+      '.lg-lightbox.is-slideshow-playing .lg-slide-layer.is-active.kb-dir-2 .lg-full-img { animation: lg-kb-2 var(--slide-duration, 4200ms) ease-out forwards; }',
+      '@keyframes lg-kb-0 { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.052) translate3d(-0.8%, -0.6%, 0); } }',
+      '@keyframes lg-kb-1 { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.052) translate3d(0.9%, -0.5%, 0); } }',
+      '@keyframes lg-kb-2 { from { transform: scale(1.01) translate3d(0, 0.4%, 0); } to { transform: scale(1.055) translate3d(0, -0.6%, 0); } }',
+
+      '.lg-spinner { position: absolute; z-index: 4; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(244, 200, 142, 0.22); border-top-color: #f4c88e; opacity: 0; pointer-events: none; animation: lg-spin 0.8s linear infinite; transition: opacity 0.2s ease; }',
       '.lg-spinner.is-visible { opacity: 1; }',
       '@keyframes lg-spin { to { transform: rotate(360deg); } }',
-      '.lg-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(244, 200, 142, 0.34); background: rgba(20, 15, 19, 0.66); color: #faf4ec; font-size: 1.35rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; backdrop-filter: blur(10px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
-      '.lg-nav:hover { background: rgba(244, 200, 142, 0.22); border-color: #f4c88e; transform: translateY(-50%) scale(1.06); }',
+
+      '.lg-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(244, 200, 142, 0.3); background: rgba(18, 15, 22, 0.62); color: #faf4ec; font-size: 1.4rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease, opacity 0.38s ease; }',
+      '.lg-nav:hover { background: rgba(244, 200, 142, 0.2); border-color: #f4c88e; transform: translateY(-50%) scale(1.06); }',
       '.lg-prev { left: 16px; }',
       '.lg-next { right: 16px; }',
-      '.lg-bottombar { position: relative; z-index: 3; padding: 8px 16px 14px; background: linear-gradient(0deg, rgba(12, 8, 11, 0.84), rgba(12, 8, 11, 0)); display: flex; flex-direction: column; gap: 10px; }',
-      '.lg-progress-track { width: 100%; max-width: 520px; height: 3px; margin: 0 auto; border-radius: 999px; background: rgba(255, 244, 232, 0.16); overflow: hidden; opacity: 0; transition: opacity 0.25s ease; }',
+
+      '.lg-hearts-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }',
+      '.lg-float-heart { position: absolute; left: 50%; top: 50%; font-size: var(--hs, 22px); line-height: 1; pointer-events: none; will-change: transform, opacity; animation: lg-heart-rise var(--hd, 1150ms) cubic-bezier(0.16, 1, 0.3, 1) forwards; }',
+      '@keyframes lg-heart-rise { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(0deg); } 18% { opacity: 1; transform: translate(calc(-50% + var(--hx, 0px) * 0.3), calc(-50% - 26px)) scale(1.15) rotate(var(--hr, 0deg)); } 100% { opacity: 0; transform: translate(calc(-50% + var(--hx, 0px)), calc(-50% - var(--hy, 130px))) scale(0.85) rotate(var(--hr, 0deg)); } }',
+
+      '.lg-bottombar { position: relative; z-index: 5; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity 0.38s ease, transform 0.38s ease; }',
+      '.lg-controls-dock { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px; background: rgba(16, 13, 20, 0.72); border: 1px solid rgba(244, 200, 142, 0.28); backdrop-filter: blur(18px); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45); transition: opacity 0.38s ease, transform 0.38s ease; }',
+      '.lg-dock-btn { width: 36px; height: 36px; padding: 0; border-color: transparent; background: transparent; font-size: 1.05rem; }',
+      '.lg-dock-pill { height: 34px; padding: 0 12px; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; border-color: rgba(244, 200, 142, 0.22); background: rgba(255, 255, 255, 0.05); }',
+      '.lg-dock-sep { width: 1px; height: 18px; background: rgba(244, 200, 142, 0.24); margin: 0 2px; }',
+      '.lg-slideshow-toggle { height: 38px; padding: 0 16px; background: rgba(244, 200, 142, 0.14); border-color: rgba(244, 200, 142, 0.48); font-weight: 500; }',
+      '.lg-lightbox.is-slideshow-playing .lg-slideshow-toggle { background: linear-gradient(135deg, rgba(218, 0, 0, 0.36), rgba(244, 200, 142, 0.24)); border-color: #f4c88e; color: #fff6e2; }',
+      '.lg-heart-btn.is-pulsing { transform: scale(1.25); }',
+
+      '.lg-progress-track { width: 100%; max-width: 540px; height: 3px; border-radius: 999px; background: rgba(255, 244, 232, 0.16); overflow: hidden; opacity: 0; transition: opacity 0.3s ease; }',
       '.lg-lightbox.is-slideshow .lg-progress-track { opacity: 1; }',
-      '.lg-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #da0000, #f4c88e); border-radius: 999px; }',
-      '.lg-progress-bar.is-running { animation: lg-progress ' + SLIDESHOW_MS + 'ms linear forwards; }',
-      '@keyframes lg-progress { from { width: 0%; } to { width: 100%; } }',
-      '.lg-thumbstrip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 4px; scrollbar-width: thin; scrollbar-color: rgba(244, 200, 142, 0.35) transparent; }',
-      '.lg-thumb-btn { flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border-radius: 6px; overflow: hidden; border: 2px solid transparent; background: rgba(255, 255, 255, 0.06); cursor: pointer; opacity: 0.56; transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }',
+      '.lg-progress-bar { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #da0000, #f4c88e); border-radius: 999px; will-change: transform; }',
+      '.lg-progress-bar.is-running { animation: lg-progress-scale var(--slide-duration, 4200ms) linear forwards; }',
+      '@keyframes lg-progress-scale { from { transform: scaleX(0); } to { transform: scaleX(1); } }',
+
+      '.lg-thumbstrip { width: 100%; max-width: 820px; display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 4px 28px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); transition: opacity 0.38s ease, transform 0.38s ease; }',
+      '.lg-thumbstrip::-webkit-scrollbar { display: none; }',
+      '.lg-thumb-btn { flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: rgba(255, 255, 255, 0.06); cursor: pointer; opacity: 0.52; transition: opacity 0.22s ease, border-color 0.22s ease, transform 0.22s ease; }',
       '.lg-thumb-btn:hover { opacity: 0.9; }',
-      '.lg-thumb-btn.is-active { opacity: 1; border-color: #f4c88e; transform: translateY(-2px); }',
+      '.lg-thumb-btn.is-active { opacity: 1; border-color: #f4c88e; transform: translateY(-2px) scale(1.06); }',
       '.lg-thumb-btn img { display: block; width: 100%; height: 100%; object-fit: cover; }',
+
+      /* Auto-Hide Cinema HUD while playing */
+      '.lg-lightbox.is-hud-hidden .lg-topbar { opacity: 0; transform: translateY(-10px); pointer-events: none; }',
+      '.lg-lightbox.is-hud-hidden .lg-nav { opacity: 0; pointer-events: none; }',
+      '.lg-lightbox.is-hud-hidden .lg-controls-dock, .lg-lightbox.is-hud-hidden .lg-thumbstrip { opacity: 0; transform: translateY(10px); pointer-events: none; }',
+      '.lg-lightbox.is-hud-hidden .lg-progress-track { opacity: 0.45; }',
+
       'body.lg-lightbox-open { overflow: hidden; }',
       '@media (max-width: 1180px) {',
       '  .lg-chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }',
@@ -158,16 +262,16 @@
       '  .lg-timeline::before { left: 5px; }',
       '  .lg-chapter-dot { left: -17px; width: 9px; height: 9px; }',
       '  .lg-chapter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }',
-      '  .lg-stage { padding: 8px 12px; }',
-      '  .lg-nav { width: 38px; height: 38px; font-size: 1.15rem; }',
-      '  .lg-prev { left: 8px; }',
-      '  .lg-next { right: 8px; }',
-      '  .lg-topbar { padding: 10px 12px; }',
-      '  .lg-full-img { max-width: 96vw; max-height: calc(100vh - 172px); }',
+      '}',
+      '@media (max-width: 640px) {',
+      '  .lg-stage { padding: 4px 10px; }',
+      '  .lg-nav { display: none !important; }',
+      '  .lg-topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px; }',
+      '  .lg-music-label { display: none; }',
       '  .lg-thumb-btn { width: 40px; height: 40px; }',
       '}',
       '@media (prefers-reduced-motion: reduce) {',
-      '  .lg-img, .lg-full-img, .lg-lightbox, .lg-backdrop-img { transition: none !important; }',
+      '  .lg-img, .lg-slide-layer, .lg-lightbox, .lg-backdrop-img, .lg-full-img { transition: none !important; animation: none !important; }',
       '}'
     ].join('\n');
     var head = document.head || document.documentElement;
@@ -392,6 +496,186 @@
     return shown;
   }
 
+  function clearHudTimer() {
+    if (state.hudTimer) {
+      clearTimeout(state.hudTimer);
+      state.hudTimer = null;
+    }
+  }
+
+  function setHudHidden(hidden) {
+    state.hudHidden = Boolean(hidden);
+    if (els.lightbox) {
+      els.lightbox.classList.toggle('is-hud-hidden', state.hudHidden);
+    }
+  }
+
+  function scheduleHudAutoHide() {
+    clearHudTimer();
+    if (!state.lightboxOpen || !state.isSlideshow || state.hudHovering) return;
+    state.hudTimer = setTimeout(function () {
+      if (state.lightboxOpen && state.isSlideshow && !state.hudHovering) {
+        setHudHidden(true);
+      }
+    }, HUD_IDLE_MS);
+  }
+
+  function wakeHud() {
+    setHudHidden(false);
+    scheduleHudAutoHide();
+  }
+
+  function syncMusicButton(musicState) {
+    if (!els.lbMusicBtn) return;
+    var ms = musicState;
+    if (!ms && global.LetterMusic && typeof global.LetterMusic.getState === 'function') {
+      ms = global.LetterMusic.getState();
+    }
+    var isPlaying = Boolean(ms && ms.state === 'playing' && !ms.isMuted);
+    els.lbMusicBtn.classList.toggle('is-playing', isPlaying);
+    els.lbMusicBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    var labelEl = els.lbMusicBtn.querySelector('.lg-music-label');
+    if (labelEl) {
+      labelEl.textContent = isPlaying ? 'Đang phát' : 'Nhạc';
+    }
+  }
+
+  function bindMusicSubscription() {
+    if (state.musicUnsub) {
+      try { state.musicUnsub(); } catch (e) {}
+      state.musicUnsub = null;
+    }
+    if (global.LetterMusic && typeof global.LetterMusic.onStateChange === 'function') {
+      state.musicUnsub = global.LetterMusic.onStateChange(function (mState) {
+        syncMusicButton(mState);
+      });
+    }
+    syncMusicButton();
+  }
+
+  function syncFullscreenButton() {
+    if (!els.lbFullscreenBtn) return;
+    if (!isFullscreenSupported()) {
+      els.lbFullscreenBtn.hidden = true;
+      return;
+    }
+    var active = getFullscreenElement() === els.lightbox;
+    els.lbFullscreenBtn.classList.toggle('is-active', active);
+    els.lbFullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    var iconEl = els.lbFullscreenBtn.querySelector('.lg-fs-icon');
+    if (iconEl) {
+      iconEl.textContent = active ? '⤢' : '⛶';
+    }
+  }
+
+  function toggleFullscreen() {
+    if (!els.lightbox || !isFullscreenSupported()) return;
+    try {
+      if (getFullscreenElement()) {
+        var exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) {
+          var pExit = exitFn.call(document);
+          if (pExit && typeof pExit.catch === 'function') pExit.catch(function () {});
+        }
+      } else {
+        var reqFn = els.lightbox.requestFullscreen || els.lightbox.webkitRequestFullscreen;
+        if (reqFn) {
+          var pReq = reqFn.call(els.lightbox);
+          if (pReq && typeof pReq.catch === 'function') pReq.catch(function () {});
+        }
+      }
+    } catch (e) {}
+  }
+
+  function spawnHeartBurst(clientX, clientY) {
+    if (!els.lbHeartsLayer || !els.lbStage) return;
+    var rect = els.lbStage.getBoundingClientRect();
+    var x = typeof clientX === 'number' ? (clientX - rect.left) : rect.width * 0.5;
+    var y = typeof clientY === 'number' ? (clientY - rect.top) : rect.height * 0.52;
+
+    if (els.lbHeartBtn) {
+      els.lbHeartBtn.classList.remove('is-pulsing');
+      void els.lbHeartBtn.offsetWidth;
+      els.lbHeartBtn.classList.add('is-pulsing');
+      setTimeout(function () {
+        if (els.lbHeartBtn) els.lbHeartBtn.classList.remove('is-pulsing');
+      }, 280);
+    }
+
+    var count = 8;
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('span');
+      el.className = 'lg-float-heart';
+      el.textContent = HEART_GLYPHS[i % HEART_GLYPHS.length];
+      var spreadX = (Math.random() - 0.5) * 140;
+      var riseY = 95 + Math.random() * 95;
+      var rot = (Math.random() - 0.5) * 34;
+      var size = 18 + Math.round(Math.random() * 14);
+      var dur = 950 + Math.round(Math.random() * 420);
+
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.setProperty('--hx', spreadX.toFixed(1) + 'px');
+      el.style.setProperty('--hy', riseY.toFixed(1) + 'px');
+      el.style.setProperty('--hr', rot.toFixed(1) + 'deg');
+      el.style.setProperty('--hs', size + 'px');
+      el.style.setProperty('--hd', dur + 'ms');
+
+      els.lbHeartsLayer.appendChild(el);
+      (function (node, ms) {
+        setTimeout(function () {
+          if (node.parentNode) node.parentNode.removeChild(node);
+        }, ms + 80);
+      })(el, dur);
+    }
+  }
+
+  function applySpeedUi() {
+    var preset = getCurrentSpeed();
+    if (els.lightbox) {
+      els.lightbox.style.setProperty('--slide-duration', preset.ms + 'ms');
+    }
+    if (els.lbSpeedBtn) {
+      els.lbSpeedBtn.dataset.speed = preset.key;
+      var lbl = els.lbSpeedBtn.querySelector('.lg-speed-label');
+      if (lbl) lbl.textContent = preset.label;
+    }
+  }
+
+  function setSpeed(speedKey) {
+    for (var i = 0; i < SPEED_PRESETS.length; i++) {
+      if (SPEED_PRESETS[i].key === speedKey) {
+        state.speedIndex = i;
+        break;
+      }
+    }
+    applySpeedUi();
+    if (state.isSlideshow && state.lightboxOpen) {
+      scheduleSlideshowTick();
+    }
+    return getCurrentSpeed();
+  }
+
+  function cycleSpeed() {
+    state.speedIndex = (state.speedIndex + 1) % SPEED_PRESETS.length;
+    applySpeedUi();
+    wakeHud();
+    if (state.isSlideshow && state.lightboxOpen) {
+      scheduleSlideshowTick();
+    }
+    return getCurrentSpeed();
+  }
+
+  function resetDragStyles() {
+    if (!els.lbFrame) return;
+    els.lbFrame.classList.remove('is-dragging');
+    if (els.lightbox) els.lightbox.classList.remove('is-dragging');
+    els.lbFrame.style.setProperty('--drag-x', '0px');
+    els.lbFrame.style.setProperty('--drag-y', '0px');
+    els.lbFrame.style.setProperty('--drag-scale', '1');
+    els.lbFrame.style.setProperty('--drag-opacity', '1');
+  }
+
   function buildLightboxDom(container) {
     var root = container;
     if (!root) {
@@ -404,69 +688,174 @@
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-hidden', 'true');
-    root.setAttribute('aria-label', 'Trình xem ảnh kỷ niệm 19/12');
+    root.setAttribute('aria-label', 'Trình chiếu kỷ niệm 19/12');
 
     root.innerHTML = [
-      '<div class="lg-backdrop" data-lg-close="1"><div class="lg-backdrop-img"></div></div>',
+      '<div class="lg-backdrop" data-lg-close="1">',
+      '  <div class="lg-backdrop-img is-a"></div>',
+      '  <div class="lg-backdrop-img is-b"></div>',
+      '  <div class="lg-vignette" aria-hidden="true"></div>',
+      '</div>',
       '<header class="lg-topbar">',
-      '  <div class="lg-meta">',
+      '  <div class="lg-chapter-badge">',
+      '    <span class="lg-chapter-diamond" aria-hidden="true"></span>',
       '    <span class="lg-chapter-label"></span>',
+      '    <span class="lg-meta-sep" aria-hidden="true">&middot;</span>',
       '    <span class="lg-meta-date"></span>',
       '  </div>',
       '  <div class="lg-actions">',
-      '    <button type="button" class="lg-btn lg-slideshow-toggle" aria-pressed="false" aria-label="Bật hoặc dừng trình chiếu kỷ niệm">',
-      '      <span class="lg-ss-icon" aria-hidden="true">&#9654;</span>',
-      '      <span class="lg-ss-label">Trình chiếu</span>',
+      '    <button type="button" class="lg-btn lg-music-btn" aria-pressed="false" aria-label="Bật hoặc tắt nhạc nền">',
+      '      <span class="lg-music-eq" aria-hidden="true"><i></i><i></i><i></i></span>',
+      '      <span class="lg-music-label">Nhạc</span>',
       '    </button>',
-      '    <button type="button" class="lg-btn lg-close" aria-label="Đóng trình xem ảnh" data-lg-close="1">&#10005;</button>',
+      '    <button type="button" class="lg-btn lg-fullscreen-btn" aria-pressed="false" aria-label="Toàn màn hình">',
+      '      <span class="lg-fs-icon" aria-hidden="true">&#x26F6;</span>',
+      '    </button>',
+      '    <button type="button" class="lg-btn lg-close" aria-label="Đóng trình chiếu" data-lg-close="1">&#10005;</button>',
       '  </div>',
       '</header>',
       '<div class="lg-stage" data-lg-close="1">',
       '  <button type="button" class="lg-nav lg-prev" aria-label="Ảnh trước">&#8249;</button>',
       '  <div class="lg-frame">',
       '    <div class="lg-spinner" aria-hidden="true"></div>',
-      '    <img class="lg-full-img" alt="" decoding="async">',
+      '    <div class="lg-slide-layer is-a"><img class="lg-full-img" alt="" decoding="async"></div>',
+      '    <div class="lg-slide-layer is-b"><img class="lg-full-img" alt="" decoding="async"></div>',
       '  </div>',
       '  <button type="button" class="lg-nav lg-next" aria-label="Ảnh tiếp theo">&#8250;</button>',
+      '  <div class="lg-hearts-layer" aria-hidden="true"></div>',
       '</div>',
       '<footer class="lg-bottombar">',
+      '  <div class="lg-controls-dock" role="toolbar" aria-label="Điều khiển trình chiếu">',
+      '    <button type="button" class="lg-dock-btn lg-dock-prev" aria-label="Ảnh trước">&#8249;</button>',
+      '    <button type="button" class="lg-btn lg-slideshow-toggle" aria-pressed="false" aria-label="Bật hoặc tạm dừng trình chiếu">',
+      '      <span class="lg-ss-icon" aria-hidden="true">&#9654;</span>',
+      '      <span class="lg-ss-label">Trình chiếu</span>',
+      '    </button>',
+      '    <button type="button" class="lg-dock-btn lg-dock-next" aria-label="Ảnh tiếp theo">&#8250;</button>',
+      '    <span class="lg-dock-sep" aria-hidden="true"></span>',
+      '    <button type="button" class="lg-dock-pill lg-speed-btn" data-speed="medium" aria-label="Đổi tốc độ trình chiếu">',
+      '      <span class="lg-speed-label">Vừa</span>',
+      '    </button>',
+      '    <button type="button" class="lg-dock-btn lg-heart-btn" aria-label="Thả tim kỷ niệm">&#128155;</button>',
+      '  </div>',
       '  <div class="lg-progress-track" aria-hidden="true"><div class="lg-progress-bar"></div></div>',
       '  <div class="lg-thumbstrip" role="tablist" aria-label="Chọn nhanh ảnh kỷ niệm"></div>',
       '</footer>'
     ].join('');
 
     els.lightbox = root;
-    els.lbBackdropImg = root.querySelector('.lg-backdrop-img');
+    els.lbBackdropA = root.querySelector('.lg-backdrop-img.is-a');
+    els.lbBackdropB = root.querySelector('.lg-backdrop-img.is-b');
+    els.lbTopbar = root.querySelector('.lg-topbar');
+    els.lbChapterBadge = root.querySelector('.lg-chapter-badge');
     els.lbChapter = root.querySelector('.lg-chapter-label');
     els.lbDate = root.querySelector('.lg-meta-date');
-    els.lbSlideshowBtn = root.querySelector('.lg-slideshow-toggle');
+    els.lbMusicBtn = root.querySelector('.lg-music-btn');
+    els.lbFullscreenBtn = root.querySelector('.lg-fullscreen-btn');
     els.lbCloseBtn = root.querySelector('.lg-close');
     els.lbStage = root.querySelector('.lg-stage');
+    els.lbFrame = root.querySelector('.lg-frame');
+    els.lbLayerA = root.querySelector('.lg-slide-layer.is-a');
+    els.lbLayerB = root.querySelector('.lg-slide-layer.is-b');
+    els.lbImgA = els.lbLayerA.querySelector('.lg-full-img');
+    els.lbImgB = els.lbLayerB.querySelector('.lg-full-img');
     els.lbPrevBtn = root.querySelector('.lg-prev');
     els.lbNextBtn = root.querySelector('.lg-next');
-    els.lbImg = root.querySelector('.lg-full-img');
     els.lbSpinner = root.querySelector('.lg-spinner');
+    els.lbHeartsLayer = root.querySelector('.lg-hearts-layer');
+    els.lbBottombar = root.querySelector('.lg-bottombar');
+    els.lbDock = root.querySelector('.lg-controls-dock');
+    els.lbDockPrevBtn = root.querySelector('.lg-dock-prev');
+    els.lbDockNextBtn = root.querySelector('.lg-dock-next');
+    els.lbSlideshowBtn = root.querySelector('.lg-slideshow-toggle');
+    els.lbSpeedBtn = root.querySelector('.lg-speed-btn');
+    els.lbHeartBtn = root.querySelector('.lg-heart-btn');
     els.lbProgressBar = root.querySelector('.lg-progress-bar');
     els.lbThumbstrip = root.querySelector('.lg-thumbstrip');
 
+    applySpeedUi();
+    syncFullscreenButton();
+    bindMusicSubscription();
+
+    // Backdrop / empty stage click closes lightbox
     root.addEventListener('click', function (e) {
-      if (e.target === els.lbStage || e.target.closest('[data-lg-close="1"]') === e.target) {
+      if (e.target === els.lbStage || e.target === els.lbFrame || e.target.closest('.lg-backdrop')) {
         closeLightbox();
       }
     });
+
+    // Wake HUD on pointer motion inside cinema lightbox
+    root.addEventListener('mousemove', function () {
+      var now = Date.now();
+      if (now - state.lastPointerMoveTs < 140) return;
+      state.lastPointerMoveTs = now;
+      wakeHud();
+    }, { passive: true });
+
+    // Keep HUD visible while hovering chrome controls
+    var chromeEls = [els.lbTopbar, els.lbBottombar, els.lbPrevBtn, els.lbNextBtn];
+    for (var i = 0; i < chromeEls.length; i++) {
+      if (!chromeEls[i]) continue;
+      chromeEls[i].addEventListener('mouseenter', function () {
+        state.hudHovering = true;
+        clearHudTimer();
+        setHudHidden(false);
+      });
+      chromeEls[i].addEventListener('mouseleave', function () {
+        state.hudHovering = false;
+        scheduleHudAutoHide();
+      });
+    }
 
     els.lbCloseBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       closeLightbox();
     });
 
+    els.lbMusicBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      wakeHud();
+      if (global.LetterMusic && typeof global.LetterMusic.toggle === 'function') {
+        var ms = typeof global.LetterMusic.getState === 'function' ? global.LetterMusic.getState() : null;
+        if (ms && ms.isMuted && typeof global.LetterMusic.toggleMute === 'function') {
+          global.LetterMusic.toggleMute();
+          if (ms.state !== 'playing' && typeof global.LetterMusic.play === 'function') {
+            global.LetterMusic.play();
+          }
+        } else {
+          global.LetterMusic.toggle();
+        }
+        syncMusicButton();
+      }
+    });
+
+    els.lbFullscreenBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      wakeHud();
+      toggleFullscreen();
+    });
+
     els.lbPrevBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      wakeHud();
       prevPhoto();
     });
 
     els.lbNextBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      wakeHud();
+      nextPhoto();
+    });
+
+    els.lbDockPrevBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      wakeHud();
+      prevPhoto();
+    });
+
+    els.lbDockNextBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      wakeHud();
       nextPhoto();
     });
 
@@ -475,37 +864,155 @@
       toggleSlideshow();
     });
 
+    els.lbSpeedBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      cycleSpeed();
+    });
+
+    els.lbHeartBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      wakeHud();
+      spawnHeartBurst();
+    });
+
+    // Desktop double-click on photo spawns heart burst
+    els.lbFrame.addEventListener('dblclick', function (e) {
+      e.stopPropagation();
+      wakeHud();
+      spawnHeartBurst(e.clientX, e.clientY);
+    });
+
+    // Single click on photo wakes hidden HUD cleanly
+    els.lbFrame.addEventListener('click', function (e) {
+      if (!e.target.closest('.lg-full-img')) return;
+      e.stopPropagation();
+      if (state.hudHidden) {
+        wakeHud();
+      }
+    });
+
     els.lbThumbstrip.addEventListener('click', function (e) {
       var thumbBtn = e.target.closest('.lg-thumb-btn');
       if (!thumbBtn) return;
+      wakeHud();
       var pos = parseInt(thumbBtn.dataset.navPos, 10);
       if (!isNaN(pos)) {
         goToNavPos(pos);
       }
     });
 
+    // Real-time finger-tracking swipe (horizontal nav + vertical swipe-down-to-close + double-tap hearts)
     els.lbStage.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) return;
+      if (e.target.closest('button')) return;
       touchState.active = true;
+      touchState.axis = null;
+      touchState.moved = false;
       touchState.startX = e.touches[0].clientX;
       touchState.startY = e.touches[0].clientY;
       touchState.dx = 0;
       touchState.dy = 0;
+      touchState.startedOnImage = Boolean(e.target.closest('.lg-full-img'));
     }, { passive: true });
 
     els.lbStage.addEventListener('touchmove', function (e) {
       if (!touchState.active || !e.touches || e.touches.length !== 1) return;
-      touchState.dx = e.touches[0].clientX - touchState.startX;
-      touchState.dy = e.touches[0].clientY - touchState.startY;
+      var dx = e.touches[0].clientX - touchState.startX;
+      var dy = e.touches[0].clientY - touchState.startY;
+      touchState.dx = dx;
+      touchState.dy = dy;
+
+      if (!touchState.axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+        touchState.moved = true;
+        if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+          touchState.axis = 'x';
+        } else if (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+          touchState.axis = 'y';
+        }
+      }
+
+      if (!touchState.axis || !els.lbFrame) return;
+
+      els.lbFrame.classList.add('is-dragging');
+      if (els.lightbox) els.lightbox.classList.add('is-dragging');
+
+      if (touchState.axis === 'x') {
+        var opacityX = Math.max(0.45, 1 - Math.abs(dx) / 480);
+        els.lbFrame.style.setProperty('--drag-x', dx.toFixed(1) + 'px');
+        els.lbFrame.style.setProperty('--drag-y', '0px');
+        els.lbFrame.style.setProperty('--drag-scale', '1');
+        els.lbFrame.style.setProperty('--drag-opacity', opacityX.toFixed(3));
+      } else if (touchState.axis === 'y') {
+        var clampedY = Math.max(0, dy);
+        var scaleY = Math.max(0.84, 1 - clampedY / 720);
+        var opacityY = Math.max(0.32, 1 - clampedY / 340);
+        els.lbFrame.style.setProperty('--drag-x', '0px');
+        els.lbFrame.style.setProperty('--drag-y', clampedY.toFixed(1) + 'px');
+        els.lbFrame.style.setProperty('--drag-scale', scaleY.toFixed(3));
+        els.lbFrame.style.setProperty('--drag-opacity', opacityY.toFixed(3));
+      }
     }, { passive: true });
 
     els.lbStage.addEventListener('touchend', function () {
       if (!touchState.active) return;
+      var axis = touchState.axis;
+      var dx = touchState.dx;
+      var dy = touchState.dy;
+      var moved = touchState.moved;
+      var tapX = touchState.startX;
+      var tapY = touchState.startY;
+      var onImage = touchState.startedOnImage;
+
       touchState.active = false;
-      if (Math.abs(touchState.dx) > 42 && Math.abs(touchState.dx) > Math.abs(touchState.dy) * 1.2) {
-        if (touchState.dx < 0) nextPhoto();
+      touchState.axis = null;
+      resetDragStyles();
+
+      if (axis === 'x' && Math.abs(dx) >= SWIPE_X_THRESHOLD) {
+        wakeHud();
+        if (dx < 0) nextPhoto();
         else prevPhoto();
+        return;
       }
+
+      if (axis === 'y' && dy >= SWIPE_Y_CLOSE_THRESHOLD) {
+        closeLightbox();
+        return;
+      }
+
+      if (!moved && onImage) {
+        var now = Date.now();
+        var dist = Math.hypot(tapX - touchState.lastTapX, tapY - touchState.lastTapY);
+        if (now - touchState.lastTapTime < DOUBLE_TAP_MS && dist < 56) {
+          if (touchState.singleTapTimer) {
+            clearTimeout(touchState.singleTapTimer);
+            touchState.singleTapTimer = null;
+          }
+          touchState.lastTapTime = 0;
+          wakeHud();
+          spawnHeartBurst(tapX, tapY);
+        } else {
+          touchState.lastTapTime = now;
+          touchState.lastTapX = tapX;
+          touchState.lastTapY = tapY;
+          if (touchState.singleTapTimer) clearTimeout(touchState.singleTapTimer);
+          touchState.singleTapTimer = setTimeout(function () {
+            touchState.singleTapTimer = null;
+            if (!state.lightboxOpen) return;
+            if (state.hudHidden) {
+              wakeHud();
+            } else if (state.isSlideshow) {
+              clearHudTimer();
+              setHudHidden(true);
+            }
+          }, DOUBLE_TAP_MS);
+        }
+      }
+    }, { passive: true });
+
+    els.lbStage.addEventListener('touchcancel', function () {
+      touchState.active = false;
+      touchState.axis = null;
+      resetDragStyles();
     }, { passive: true });
   }
 
@@ -551,6 +1058,62 @@
     }
   }
 
+  function triggerChapterPulse(nextChapterTitle) {
+    if (!els.lbChapterBadge) return;
+    if (state.lastChapterTitle && state.lastChapterTitle !== nextChapterTitle) {
+      if (state.chapterPulseTimer) {
+        clearTimeout(state.chapterPulseTimer);
+        state.chapterPulseTimer = null;
+      }
+      els.lbChapterBadge.classList.remove('is-chapter-changed');
+      void els.lbChapterBadge.offsetWidth;
+      els.lbChapterBadge.classList.add('is-chapter-changed');
+      state.chapterPulseTimer = setTimeout(function () {
+        state.chapterPulseTimer = null;
+        if (els.lbChapterBadge) {
+          els.lbChapterBadge.classList.remove('is-chapter-changed');
+        }
+      }, 950);
+    }
+    state.lastChapterTitle = nextChapterTitle;
+  }
+
+  function commitSlideToBuffer(nextBuf, photo, srcUrl, seq) {
+    if (seq !== state.renderSeq) return;
+    if (state.spinnerDelayTimer) {
+      clearTimeout(state.spinnerDelayTimer);
+      state.spinnerDelayTimer = null;
+    }
+    if (els.lbSpinner) els.lbSpinner.classList.remove('is-visible');
+
+    var nextLayer = nextBuf === 'a' ? els.lbLayerA : els.lbLayerB;
+    var prevLayer = nextBuf === 'a' ? els.lbLayerB : els.lbLayerA;
+    var nextImg = nextBuf === 'a' ? els.lbImgA : els.lbImgB;
+    var dateText = photo.dateLabel || 'Kỷ niệm 2026';
+
+    if (nextImg) {
+      nextImg.src = srcUrl;
+      nextImg.alt = 'Kỷ niệm 19/12 — ' + dateText;
+      nextImg.width = photo.width || 1200;
+      nextImg.height = photo.height || 1600;
+    }
+
+    if (nextLayer) {
+      nextLayer.classList.remove('kb-dir-0', 'kb-dir-1', 'kb-dir-2');
+      void nextLayer.offsetWidth;
+      nextLayer.classList.add('kb-dir-' + (state.kbCounter % 3));
+      state.kbCounter++;
+      nextLayer.classList.add('is-active');
+    }
+
+    if (prevLayer && prevLayer !== nextLayer) {
+      prevLayer.classList.remove('is-active');
+    }
+
+    state.activeBuffer = nextBuf;
+    state.hasLoadedFirstSlide = true;
+  }
+
   function renderLightboxSlide() {
     if (!els.lightbox || !state.navIndices.length) return;
     var photoIndex = state.navIndices[state.navPos];
@@ -558,16 +1121,24 @@
     if (!photo) return;
 
     state.activeIndex = photoIndex;
+    var seq = ++state.renderSeq;
     var dateText = photo.dateLabel || 'Kỷ niệm 2026';
+    var chapterTitle = photo.chapterTitle || 'Kỷ niệm 19/12';
 
-    if (els.lbChapter) {
-      els.lbChapter.textContent = photo.chapterTitle || 'Kỷ niệm 19/12';
+    if (els.lbChapter) els.lbChapter.textContent = chapterTitle;
+    if (els.lbDate) els.lbDate.textContent = dateText;
+    triggerChapterPulse(chapterTitle);
+
+    var nextBuf = !state.hasLoadedFirstSlide ? 'a' : (state.activeBuffer === 'a' ? 'b' : 'a');
+    var nextBg = nextBuf === 'a' ? els.lbBackdropA : els.lbBackdropB;
+    var prevBg = nextBuf === 'a' ? els.lbBackdropB : els.lbBackdropA;
+
+    if (nextBg) {
+      nextBg.style.backgroundImage = 'url("' + photo.thumb + '")';
+      nextBg.classList.add('is-active');
     }
-    if (els.lbDate) {
-      els.lbDate.textContent = dateText;
-    }
-    if (els.lbBackdropImg) {
-      els.lbBackdropImg.style.backgroundImage = 'url("' + photo.thumb + '")';
+    if (prevBg && prevBg !== nextBg) {
+      prevBg.classList.remove('is-active');
     }
 
     if (els.lbThumbstrip) {
@@ -582,39 +1153,37 @@
       }
     }
 
-    if (els.lbImg) {
-      var targetSrc = photo.full;
-      els.lbImg.classList.remove('is-ready');
-      if (els.lbSpinner) els.lbSpinner.classList.add('is-visible');
+    // Delayed spinner so already-cached slides crossfade with zero spinner flicker
+    if (state.spinnerDelayTimer) {
+      clearTimeout(state.spinnerDelayTimer);
+      state.spinnerDelayTimer = null;
+    }
+    state.spinnerDelayTimer = setTimeout(function () {
+      if (seq === state.renderSeq && els.lbSpinner) {
+        els.lbSpinner.classList.add('is-visible');
+      }
+    }, 180);
 
-      var loader = new Image();
-      loader.onload = function () {
-        if (state.activeIndex !== photoIndex) return;
-        els.lbImg.src = targetSrc;
-        els.lbImg.alt = 'Kỷ niệm 19/12 — ' + dateText;
-        els.lbImg.width = photo.width || 1200;
-        els.lbImg.height = photo.height || 1600;
-        if (els.lbSpinner) els.lbSpinner.classList.remove('is-visible');
-        requestAnimationFrame(function () {
-          if (state.activeIndex === photoIndex) {
-            els.lbImg.classList.add('is-ready');
-          }
-        });
-      };
-      loader.onerror = function () {
-        if (state.activeIndex !== photoIndex) return;
-        els.lbImg.src = photo.thumb;
-        els.lbImg.alt = 'Kỷ niệm 19/12 — ' + dateText;
-        if (els.lbSpinner) els.lbSpinner.classList.remove('is-visible');
-        els.lbImg.classList.add('is-ready');
-      };
-      loader.src = targetSrc;
+    var targetSrc = photo.full;
+    var settled = false;
+    var finishLoad = function (resolvedSrc) {
+      if (settled) return;
+      settled = true;
+      commitSlideToBuffer(nextBuf, photo, resolvedSrc, seq);
+    };
+    var loader = new Image();
+    loader.onload = function () { finishLoad(targetSrc); };
+    loader.onerror = function () { finishLoad(photo.thumb); };
+    loader.src = targetSrc;
+    if (loader.complete && loader.naturalWidth > 0) {
+      finishLoad(targetSrc);
     }
 
-    var nextPos = (state.navPos + 1) % state.navIndices.length;
-    var prevPos = (state.navPos - 1 + state.navIndices.length) % state.navIndices.length;
-    preloadFull(state.navIndices[nextPos]);
-    preloadFull(state.navIndices[prevPos]);
+    // Preload next 2 + previous 1 full-res images for instant cinema transitions
+    var len = state.navIndices.length;
+    preloadFull(state.navIndices[(state.navPos + 1) % len]);
+    preloadFull(state.navIndices[(state.navPos + 2) % len]);
+    preloadFull(state.navIndices[(state.navPos - 1 + len) % len]);
 
     if (state.isSlideshow) {
       scheduleSlideshowTick();
@@ -627,15 +1196,17 @@
       state.slideshowTimer = null;
     }
     restartProgressBar();
+    var delay = getCurrentSpeed().ms;
     state.slideshowTimer = setTimeout(function () {
       if (!state.isSlideshow || !state.lightboxOpen) return;
       nextPhoto();
-    }, SLIDESHOW_MS);
+    }, delay);
   }
 
   function updateSlideshowUi() {
     if (!els.lightbox) return;
     els.lightbox.classList.toggle('is-slideshow', state.isSlideshow);
+    els.lightbox.classList.toggle('is-slideshow-playing', state.isSlideshow);
     if (els.lbSlideshowBtn) {
       els.lbSlideshowBtn.setAttribute('aria-pressed', state.isSlideshow ? 'true' : 'false');
       var iconEl = els.lbSlideshowBtn.querySelector('.lg-ss-icon');
@@ -688,6 +1259,11 @@
     if (!state.lightboxOpen) {
       state.lastFocusedEl = document.activeElement;
       state.lightboxOpen = true;
+      state.lastChapterTitle = '';
+      state.hudHovering = false;
+      setHudHidden(false);
+      syncMusicButton();
+      syncFullscreenButton();
       els.lightbox.classList.add('is-open');
       els.lightbox.setAttribute('aria-hidden', 'false');
       document.body.classList.add('lg-lightbox-open');
@@ -704,10 +1280,19 @@
   function closeLightbox() {
     if (!state.lightboxOpen || !els.lightbox) return;
     stopSlideshow();
+    clearHudTimer();
+    setHudHidden(false);
+    resetDragStyles();
+
+    if (getFullscreenElement() === els.lightbox) {
+      toggleFullscreen();
+    }
+
     state.lightboxOpen = false;
     els.lightbox.classList.remove('is-open');
     els.lightbox.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('lg-lightbox-open');
+
     if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
       try { state.lastFocusedEl.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -724,10 +1309,21 @@
     goToNavPos(state.navPos - 1);
   }
 
+  function gentlyEnsureMusicPlaying() {
+    if (!global.LetterMusic || typeof global.LetterMusic.play !== 'function') return;
+    try {
+      var ms = typeof global.LetterMusic.getState === 'function' ? global.LetterMusic.getState() : null;
+      if (!ms || (ms.state !== 'playing' && !ms.isMuted)) {
+        global.LetterMusic.play();
+      }
+    } catch (e) {}
+  }
+
   function startSlideshow(startIndex) {
     if (!state.photos.length) return;
     var idx = typeof startIndex === 'number' && !isNaN(startIndex) ? startIndex : 0;
     state.isSlideshow = true;
+    gentlyEnsureMusicPlaying();
     if (!state.lightboxOpen) {
       openLightbox(idx, { useAll: true });
     } else if (typeof startIndex === 'number' && !isNaN(startIndex)) {
@@ -735,6 +1331,7 @@
     }
     updateSlideshowUi();
     scheduleSlideshowTick();
+    scheduleHudAutoHide();
   }
 
   function stopSlideshow() {
@@ -743,6 +1340,8 @@
       clearTimeout(state.slideshowTimer);
       state.slideshowTimer = null;
     }
+    clearHudTimer();
+    setHudHidden(false);
     updateSlideshowUi();
   }
 
@@ -751,13 +1350,16 @@
       stopSlideshow();
     } else {
       state.isSlideshow = true;
+      gentlyEnsureMusicPlaying();
       updateSlideshowUi();
       scheduleSlideshowTick();
+      scheduleHudAutoHide();
     }
   }
 
   function onKeyDown(e) {
     if (!state.lightboxOpen) return;
+    wakeHud();
     if (e.key === 'Escape') {
       e.preventDefault();
       closeLightbox();
@@ -770,6 +1372,9 @@
     } else if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault();
       toggleSlideshow();
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
     } else if (e.key === 'Home') {
       e.preventDefault();
       goToNavPos(0);
@@ -933,6 +1538,8 @@
 
     if (!state.initialized) {
       document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('fullscreenchange', syncFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
       state.initialized = true;
     }
 
@@ -947,7 +1554,9 @@
       filter: state.filter,
       lightboxOpen: state.lightboxOpen,
       activeIndex: state.activeIndex,
-      isSlideshow: state.isSlideshow
+      isSlideshow: state.isSlideshow,
+      speed: getCurrentSpeed().key,
+      hudHidden: state.hudHidden
     };
   }
 
@@ -962,6 +1571,9 @@
     startSlideshow: startSlideshow,
     stopSlideshow: stopSlideshow,
     toggleSlideshow: toggleSlideshow,
+    setSpeed: setSpeed,
+    cycleSpeed: cycleSpeed,
+    spawnHeartBurst: spawnHeartBurst,
     renderHeroCollage: renderHeroCollage,
     renderFilmstrip: renderFilmstrip,
     getState: getState

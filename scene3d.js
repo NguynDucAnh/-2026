@@ -182,6 +182,154 @@ const MATERIAL_PRESETS = {
     }
 };
 
+const THEME_ALIASES = {
+    valentime: 'valentime',
+    pearl: 'valentime',
+    light: 'valentime',
+    candlelight: 'candlelight',
+    candle: 'candlelight',
+    midnight: 'candlelight',
+    dark: 'candlelight',
+    blush: 'blush',
+    rose: 'blush',
+    pink: 'blush'
+};
+
+const STUDIO_THEMES = {
+    valentime: {
+        dome: { floor: 0x523e38, horizon: 0x7c6862, zenith: 0x302726 },
+        softboxes: [
+            { hex: 0xfff6e8, intensity: 3.6, pos: [-2.4, 12.2, 7.6], scale: [11.5, 6.2] },
+            { hex: 0xffffff, intensity: 5.8, pos: [-4.2, 8.6, 10.6], scale: [3.2, 2.4] },
+            { hex: 0xffd8df, intensity: 2.4, pos: [-13.2, 2.4, 5.0], scale: [7.2, 9.6] },
+            { hex: 0xe6eeff, intensity: 2.2, pos: [13.2, 3.2, 5.2], scale: [7.2, 9.2] },
+            { hex: 0xffe0a3, intensity: 4.8, pos: [-6.5, 5.8, -11.5], scale: [2.6, 11.0] },
+            { hex: 0xffe8cc, intensity: 3.0, pos: [7.8, -1.8, -10.5], scale: [4.0, 8.5] },
+            { hex: 0xf0d2c8, intensity: 1.25, pos: [0.0, -11.5, 2.5], scale: [13.0, 11.0] }
+        ],
+        heart: {
+            exposure: 1.15,
+            envIntensity: 1.12,
+            keyColor: 0xfff5e8,
+            keyIntensity: 2.3,
+            rimColor: 0xffd5de,
+            rimIntensity: 4.6,
+            fillColor: 0xf6cf96,
+            fillIntensity: 3.0,
+            bounceIntensity: 1.45,
+            auraColor: 0xffffff,
+            auraOpacity: 0.48
+        },
+        ambient: {
+            exposure: 1.14,
+            envIntensity: 0.88,
+            keyColor: 0xfff5e8,
+            keyIntensity: 2.25,
+            rimColor: 0xffbcc8,
+            rimIntensity: 1.45,
+            ambientColor: 0xfff2ee,
+            ambientIntensity: 0.58,
+            petalColor: 0xffffff,
+            petalSheenColor: 0xff8a9c,
+            petalEmissive: 0x3a0008,
+            petalEmissiveIntensity: 0.14,
+            moteColor: 0xf6d388,
+            moteEmissive: 0x623e0e,
+            moteEmissiveIntensity: 0.32
+        }
+    },
+    candlelight: {
+        dome: { floor: 0x160c0e, horizon: 0x26161a, zenith: 0x0b070a },
+        softboxes: [
+            { hex: 0xffdfb2, intensity: 4.8, pos: [-2.2, 12.0, 7.2], scale: [10.5, 5.8] },
+            { hex: 0xfff2d4, intensity: 7.4, pos: [-4.2, 8.4, 10.4], scale: [2.8, 2.2] },
+            { hex: 0xff7b94, intensity: 3.2, pos: [-13.0, 2.2, 4.8], scale: [6.8, 9.2] },
+            { hex: 0xffcfa0, intensity: 2.6, pos: [13.0, 3.0, 5.0], scale: [6.6, 8.8] },
+            { hex: 0xffc864, intensity: 6.6, pos: [-6.4, 5.6, -11.4], scale: [2.5, 11.4] },
+            { hex: 0xff84a2, intensity: 3.9, pos: [7.6, -1.6, -10.4], scale: [3.8, 8.6] },
+            { hex: 0x7c3428, intensity: 1.45, pos: [0.0, -11.4, 2.4], scale: [12.0, 10.5] }
+        ],
+        heart: {
+            exposure: 1.24,
+            envIntensity: 1.28,
+            keyColor: 0xffe4be,
+            keyIntensity: 2.6,
+            rimColor: 0xff8fa8,
+            rimIntensity: 5.9,
+            fillColor: 0xffc670,
+            fillIntensity: 3.7,
+            bounceIntensity: 2.1,
+            auraColor: 0x8a4c3c,
+            auraOpacity: 0.24
+        },
+        ambient: {
+            exposure: 1.24,
+            envIntensity: 1.06,
+            keyColor: 0xffe0b2,
+            keyIntensity: 2.5,
+            rimColor: 0xff8fa2,
+            rimIntensity: 1.95,
+            ambientColor: 0x3a2026,
+            ambientIntensity: 0.48,
+            petalColor: 0xb81a32,
+            petalSheenColor: 0xff92a8,
+            petalEmissive: 0x580616,
+            petalEmissiveIntensity: 0.36,
+            moteColor: 0xffdc8e,
+            moteEmissive: 0xd9922c,
+            moteEmissiveIntensity: 0.9
+        }
+    },
+    blush: {
+        dome: { floor: 0x5c3e4a, horizon: 0x8e6b79, zenith: 0x3c2731 },
+        softboxes: [
+            { hex: 0xfff2f6, intensity: 3.8, pos: [-2.4, 12.2, 7.6], scale: [11.5, 6.2] },
+            { hex: 0xffffff, intensity: 5.8, pos: [-4.2, 8.6, 10.6], scale: [3.2, 2.4] },
+            { hex: 0xffb8d4, intensity: 3.0, pos: [-13.2, 2.4, 5.0], scale: [7.6, 9.8] },
+            { hex: 0xf0e4ff, intensity: 2.4, pos: [13.2, 3.2, 5.2], scale: [7.2, 9.2] },
+            { hex: 0xffd0be, intensity: 5.2, pos: [-6.5, 5.8, -11.5], scale: [2.8, 11.2] },
+            { hex: 0xffdbe8, intensity: 3.2, pos: [7.8, -1.8, -10.5], scale: [4.2, 8.8] },
+            { hex: 0xf5d4e0, intensity: 1.35, pos: [0.0, -11.5, 2.5], scale: [13.0, 11.0] }
+        ],
+        heart: {
+            exposure: 1.16,
+            envIntensity: 1.16,
+            keyColor: 0xfff0f5,
+            keyIntensity: 2.35,
+            rimColor: 0xffb2d4,
+            rimIntensity: 5.0,
+            fillColor: 0xffd2c4,
+            fillIntensity: 3.15,
+            bounceIntensity: 1.65,
+            auraColor: 0xffeef4,
+            auraOpacity: 0.46
+        },
+        ambient: {
+            exposure: 1.16,
+            envIntensity: 0.94,
+            keyColor: 0xfff0f6,
+            keyIntensity: 2.3,
+            rimColor: 0xffb2d0,
+            rimIntensity: 1.65,
+            ambientColor: 0xfff0f5,
+            ambientIntensity: 0.62,
+            petalColor: 0xffbfd6,
+            petalSheenColor: 0xffd2e4,
+            petalEmissive: 0x60122e,
+            petalEmissiveIntensity: 0.22,
+            moteColor: 0xffc6b8,
+            moteEmissive: 0x9c4842,
+            moteEmissiveIntensity: 0.44
+        }
+    }
+};
+
+function resolveThemeKey(key) {
+    if (typeof key !== 'string') return 'valentime';
+    const normalized = key.trim().toLowerCase();
+    return THEME_ALIASES[normalized] || 'valentime';
+}
+
 function resolvePresetKey(key) {
     if (typeof key !== 'string') return 'pearl';
     const normalized = key.trim().toLowerCase();
@@ -253,7 +401,8 @@ function wrapAngleNearZero(angle) {
    Warm champagne overhead softbox, rosy blush left bounce, cool pearl right
    fill, crisp golden rim strip, and warm alabaster cyclorama gradient dome
    ========================================================================== */
-function createBlenderStudioEnvironment(renderer, blurSigma = 0.03) {
+function createBlenderStudioEnvironment(renderer, blurSigma = 0.03, themeKey = 'valentime') {
+    const themeSpec = STUDIO_THEMES[resolveThemeKey(themeKey)] || STUDIO_THEMES.valentime;
     const pmrem = new THREE.PMREMGenerator(renderer);
     pmrem.compileEquirectangularShader();
 
@@ -264,9 +413,9 @@ function createBlenderStudioEnvironment(renderer, blurSigma = 0.03) {
     const domeGeo = new THREE.SphereGeometry(28, 32, 24);
     const pos = domeGeo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cFloor = new THREE.Color(0x523e38);
-    const cHorizon = new THREE.Color(0x7c6862);
-    const cZenith = new THREE.Color(0x302726);
+    const cFloor = new THREE.Color(themeSpec.dome.floor);
+    const cHorizon = new THREE.Color(themeSpec.dome.horizon);
+    const cZenith = new THREE.Color(themeSpec.dome.zenith);
     const tmpCol = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -318,20 +467,9 @@ function createBlenderStudioEnvironment(renderer, blurSigma = 0.03) {
         envScene.add(mesh);
     };
 
-    // Giant overhead warm champagne key softbox (#fff6e8)
-    addSoftbox(0xfff6e8, 3.6, [-2.4, 12.2, 7.6], [11.5, 6.2]);
-    // Crisp specular catchlight window for glossy porcelain & liquid gold sparkle
-    addSoftbox(0xffffff, 5.8, [-4.2, 8.6, 10.6], [3.2, 2.4]);
-    // Rosy blush left cyclorama bounce (#ffd8df)
-    addSoftbox(0xffd8df, 2.4, [-13.2, 2.4, 5.0], [7.2, 9.6]);
-    // Cool alabaster-pearl right fill (#e6eeff)
-    addSoftbox(0xe6eeff, 2.2, [13.2, 3.2, 5.2], [7.2, 9.2]);
-    // Crisp golden rim strip behind-left (#ffe0a3)
-    addSoftbox(0xffe0a3, 4.8, [-6.5, 5.8, -11.5], [2.6, 11.0]);
-    // Warm champagne back-right edge kicker
-    addSoftbox(0xffe8cc, 3.0, [7.8, -1.8, -10.5], [4.0, 8.5]);
-    // Soft warm studio bounce floor reflector
-    addSoftbox(0xf0d2c8, 1.25, [0.0, -11.5, 2.5], [13.0, 11.0]);
+    for (const box of themeSpec.softboxes) {
+        addSoftbox(box.hex, box.intensity, box.pos, box.scale);
+    }
 
     const envRT = pmrem.fromScene(envScene, blurSigma);
 
@@ -911,6 +1049,7 @@ function createBaroqueHaloGroup(goldMat, champagneMat, pearlMat, rubyMat, froste
     const auraMesh = new THREE.Mesh(auraGeo, auraMat);
     auraMesh.position.z = -0.66;
     group.add(auraMesh);
+    group.userData.auraMat = auraMat;
 
     // 5. Ornate Sculpted Baroque Crown Scrollwork at Top Finial
     const crownGroup = new THREE.Group();
@@ -1107,6 +1246,18 @@ class HeartStage {
         this.morphDuration = 0.55;
         this.morphElapsed = this.morphDuration;
 
+        // Live 3-Theme Studio Lighting state + lazy PMREM environment cache
+        const initialThemeKey = resolveThemeKey(options.initialTheme || 'valentime');
+        const initialThemeCfg = (STUDIO_THEMES[initialThemeKey] || STUDIO_THEMES.valentime).heart;
+        this.currentThemeKey = initialThemeKey;
+        this.themeMorphDuration = 0.52;
+        this.themeMorphElapsed = this.themeMorphDuration;
+        this.fromTheme = this._cloneThemeState(initialThemeCfg);
+        this.currentTheme = this._cloneThemeState(initialThemeCfg);
+        this.targetTheme = this._cloneThemeState(initialThemeCfg);
+        this.envCache = new Map();
+        this._tmpRimColor = new THREE.Color();
+
         // Renderer — Blender Cycles ACES Filmic studio pipeline
         this.renderer = new THREE.WebGLRenderer({
             canvas,
@@ -1117,35 +1268,35 @@ class HeartStage {
         });
         this.renderer.setClearColor(0x000000, 0);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.15;
+        this.renderer.toneMappingExposure = initialThemeCfg.exposure;
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
         this.scene = new THREE.Scene();
 
-        // Bake custom 3-Softbox Warm Studio Cyclorama HDRI
-        this.envRT = createBlenderStudioEnvironment(this.renderer, 0.03);
-        this.scene.environment = this.envRT.texture;
-        this.scene.environmentIntensity = 1.12;
+        // Bake & cache initial theme's Blender Cycles 3-Softbox Studio Cyclorama HDRI
+        const initEnvRT = this._getOrCreateEnv(initialThemeKey);
+        this.scene.environment = initEnvRT.texture;
+        this.scene.environmentIntensity = initialThemeCfg.envIntensity;
 
         // Camera
         this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 45);
         this.camera.position.set(0, 0.02, 7.2);
 
         // Studio Lighting Rig (Warm Champagne Key + Blush Rim + Gold Fill + Crimson Bounce)
-        this.keyLight = new THREE.DirectionalLight(0xfff5e8, 2.3);
+        this.keyLight = new THREE.DirectionalLight(initialThemeCfg.keyColor, initialThemeCfg.keyIntensity);
         this.keyLight.position.set(3.4, 4.8, 5.4);
         this.scene.add(this.keyLight);
 
-        this.rimLight = new THREE.PointLight(0xffd5de, 4.6, 16, 1.55);
+        this.rimLight = new THREE.PointLight(initialThemeCfg.rimColor, initialThemeCfg.rimIntensity, 16, 1.55);
         this.rimLight.position.set(-3.4, 2.5, -3.5);
         this.scene.add(this.rimLight);
 
-        this.fillLight = new THREE.PointLight(0xf6cf96, 3.0, 14, 1.55);
+        this.fillLight = new THREE.PointLight(initialThemeCfg.fillColor, initialThemeCfg.fillIntensity, 14, 1.55);
         this.fillLight.position.set(3.1, -2.1, 2.9);
         this.scene.add(this.fillLight);
 
-        this.bounceLight = new THREE.PointLight(0xda0000, 1.45, 10, 1.75);
+        this.bounceLight = new THREE.PointLight(0xda0000, initialThemeCfg.bounceIntensity, 10, 1.75);
         this.bounceLight.position.set(0, -2.9, 1.9);
         this.scene.add(this.bounceLight);
 
@@ -1222,6 +1373,11 @@ class HeartStage {
             this.rubyMat,
             this.frostedRingMat
         );
+        this.auraMat = this.haloGroup.userData.auraMat || null;
+        if (this.auraMat) {
+            this.auraMat.color.setHex(initialThemeCfg.auraColor);
+            this.auraMat.opacity = initialThemeCfg.auraOpacity;
+        }
         this.rootGroup.add(this.haloGroup);
 
         // 2. Sculpted Cycles-Grade 3D Heart + Procedural PBR Maps + SSS Fresnel Shader
@@ -1437,6 +1593,42 @@ class HeartStage {
         };
     }
 
+    _cloneThemeState(t) {
+        return {
+            exposure: t.exposure,
+            envIntensity: t.envIntensity,
+            keyColor: new THREE.Color(t.keyColor),
+            keyIntensity: t.keyIntensity,
+            rimColor: new THREE.Color(t.rimColor),
+            rimIntensity: t.rimIntensity,
+            fillColor: new THREE.Color(t.fillColor),
+            fillIntensity: t.fillIntensity,
+            bounceIntensity: t.bounceIntensity,
+            auraColor: new THREE.Color(t.auraColor),
+            auraOpacity: t.auraOpacity
+        };
+    }
+
+    _getOrCreateEnv(themeKey) {
+        const key = resolveThemeKey(themeKey);
+        if (this.envCache.has(key)) return this.envCache.get(key);
+        const rt = createBlenderStudioEnvironment(this.renderer, 0.03, key);
+        this.envCache.set(key, rt);
+        return rt;
+    }
+
+    setTheme(themeKey) {
+        const canonical = resolveThemeKey(themeKey);
+        const themeCfg = (STUDIO_THEMES[canonical] || STUDIO_THEMES.valentime).heart;
+        this.currentThemeKey = canonical;
+        this.fromTheme = this._cloneThemeState(this.currentTheme);
+        this.targetTheme = this._cloneThemeState(themeCfg);
+        this.themeMorphElapsed = 0;
+
+        const envRT = this._getOrCreateEnv(canonical);
+        this.scene.environment = envRT.texture;
+    }
+
     setMaterial(presetKey) {
         const canonical = resolvePresetKey(presetKey);
         const preset = MATERIAL_PRESETS[canonical] || MATERIAL_PRESETS.pearl;
@@ -1622,7 +1814,29 @@ class HeartStage {
             cur.coreOpacity = lerp(from.coreOpacity, tgt.coreOpacity, t);
         }
 
+        // 1b. Smooth 520ms ease-out Studio Theme lighting & exposure transition
+        if (this.themeMorphElapsed < this.themeMorphDuration) {
+            this.themeMorphElapsed = Math.min(this.themeMorphDuration, this.themeMorphElapsed + dt);
+            const tt = easeOutCubic(this.themeMorphElapsed / this.themeMorphDuration);
+            const fT = this.fromTheme;
+            const gT = this.targetTheme;
+            const cT = this.currentTheme;
+
+            cT.exposure = lerp(fT.exposure, gT.exposure, tt);
+            cT.envIntensity = lerp(fT.envIntensity, gT.envIntensity, tt);
+            cT.keyColor.copy(fT.keyColor).lerp(gT.keyColor, tt);
+            cT.keyIntensity = lerp(fT.keyIntensity, gT.keyIntensity, tt);
+            cT.rimColor.copy(fT.rimColor).lerp(gT.rimColor, tt);
+            cT.rimIntensity = lerp(fT.rimIntensity, gT.rimIntensity, tt);
+            cT.fillColor.copy(fT.fillColor).lerp(gT.fillColor, tt);
+            cT.fillIntensity = lerp(fT.fillIntensity, gT.fillIntensity, tt);
+            cT.bounceIntensity = lerp(fT.bounceIntensity, gT.bounceIntensity, tt);
+            cT.auraColor.copy(fT.auraColor).lerp(gT.auraColor, tt);
+            cT.auraOpacity = lerp(fT.auraOpacity, gT.auraOpacity, tt);
+        }
+
         const cur = this.currentPreset;
+        const thm = this.currentTheme;
 
         // 2. Critically damped audio breath & double-beat elastic pulse
         const audioLevel = stepSpring(this.audioSpring, audioPlaying ? 1.0 : 0.0, 5.0, dt);
@@ -1678,10 +1892,25 @@ class HeartStage {
         this.heartCoreMat.opacity = cur.coreOpacity;
         this.heartCoreMesh.visible = cur.coreOpacity > 0.015;
 
-        this.rimLight.color.copy(cur.rimColor);
+        this.renderer.toneMappingExposure = thm.exposure;
+        this.scene.environmentIntensity = thm.envIntensity;
+        this.keyLight.color.copy(thm.keyColor);
+        this.keyLight.intensity = thm.keyIntensity + this.pulseEnergy * 1.45;
+        this.fillLight.color.copy(thm.fillColor);
+        this.fillLight.intensity = thm.fillIntensity;
+
+        this._tmpRimColor.copy(cur.rimColor).lerp(thm.rimColor, 0.48);
+        this.rimLight.color.copy(this._tmpRimColor);
+        this.rimLight.intensity = thm.rimIntensity;
+
         this.bounceLight.color.copy(cur.bounceColor);
-        this.keyLight.intensity = 2.3 + this.pulseEnergy * 1.45;
+        this.bounceLight.intensity = thm.bounceIntensity;
         this.pulseLight.intensity = this.pulseEnergy * 7.8 + audioBreath * 0.85;
+
+        if (this.auraMat) {
+            this.auraMat.color.copy(thm.auraColor);
+            this.auraMat.opacity = thm.auraOpacity;
+        }
 
         // 3. Expanding 3D Golden Halo Shockwave Ring update (bounded inside oval portal — zero edge clip!)
         if (this.shockwaveAge >= 0) {
@@ -1845,7 +2074,10 @@ class HeartStage {
                 else obj.material.dispose();
             }
         });
-        if (this.envRT) this.envRT.dispose();
+        if (this.envCache) {
+            this.envCache.forEach((rt) => rt.dispose());
+            this.envCache.clear();
+        }
         this.renderer.dispose();
     }
 }
@@ -1870,6 +2102,16 @@ class AmbientPetalsStage {
         this.pointerWorldY = 999;
         this.pointerActive = 0;
 
+        const initialThemeKey = resolveThemeKey(options.initialTheme || 'valentime');
+        const initialAmb = (STUDIO_THEMES[initialThemeKey] || STUDIO_THEMES.valentime).ambient;
+        this.currentThemeKey = initialThemeKey;
+        this.themeMorphDuration = 0.52;
+        this.themeMorphElapsed = this.themeMorphDuration;
+        this.fromTheme = this._cloneAmbientTheme(initialAmb);
+        this.currentTheme = this._cloneAmbientTheme(initialAmb);
+        this.targetTheme = this._cloneAmbientTheme(initialAmb);
+        this.envCache = new Map();
+
         this.renderer = new THREE.WebGLRenderer({
             canvas,
             antialias: true,
@@ -1878,29 +2120,29 @@ class AmbientPetalsStage {
         });
         this.renderer.setClearColor(0x000000, 0);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.14;
+        this.renderer.toneMappingExposure = initialAmb.exposure;
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
         this.scene = new THREE.Scene();
 
-        this.envRT = createBlenderStudioEnvironment(this.renderer, 0.05);
-        this.scene.environment = this.envRT.texture;
-        this.scene.environmentIntensity = 0.88;
+        const initEnvRT = this._getOrCreateEnv(initialThemeKey);
+        this.scene.environment = initEnvRT.texture;
+        this.scene.environmentIntensity = initialAmb.envIntensity;
 
         this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
         this.camera.position.set(0, 0, 9.2);
 
-        const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.25);
-        keyLight.position.set(4, 6, 7);
-        this.scene.add(keyLight);
+        this.keyLight = new THREE.DirectionalLight(initialAmb.keyColor, initialAmb.keyIntensity);
+        this.keyLight.position.set(4, 6, 7);
+        this.scene.add(this.keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffbcc8, 1.45);
-        rimLight.position.set(-5, -2, 3);
-        this.scene.add(rimLight);
+        this.rimLight = new THREE.DirectionalLight(initialAmb.rimColor, initialAmb.rimIntensity);
+        this.rimLight.position.set(-5, -2, 3);
+        this.scene.add(this.rimLight);
 
-        const ambientLight = new THREE.AmbientLight(0xfff2ee, 0.58);
-        this.scene.add(ambientLight);
+        this.ambientLight = new THREE.AmbientLight(initialAmb.ambientColor, initialAmb.ambientIntensity);
+        this.scene.add(this.ambientLight);
 
         const isMobile = window.innerWidth < 768;
         this.petalCount = isMobile ? 22 : 36;
@@ -1908,17 +2150,17 @@ class AmbientPetalsStage {
 
         // 1. Botanical Translucent Crimson 3D Velvet Rose Petals
         this.petalMat = new THREE.MeshPhysicalMaterial({
-            color: 0xffffff,
+            color: initialAmb.petalColor,
             map: this.shared.petalTex,
             roughness: 0.52,
             metalness: 0.02,
             sheen: 0.95,
-            sheenColor: new THREE.Color(0xff8a9c),
+            sheenColor: new THREE.Color(initialAmb.petalSheenColor),
             sheenRoughness: 0.42,
             clearcoat: 0.22,
             clearcoatRoughness: 0.36,
-            emissive: new THREE.Color(0x3a0008),
-            emissiveIntensity: 0.14,
+            emissive: new THREE.Color(initialAmb.petalEmissive),
+            emissiveIntensity: initialAmb.petalEmissiveIntensity,
             side: THREE.DoubleSide
         });
 
@@ -1963,14 +2205,14 @@ class AmbientPetalsStage {
         if (this.petalMesh.instanceColor) this.petalMesh.instanceColor.needsUpdate = true;
         this.scene.add(this.petalMesh);
 
-        // 2. Floating 3D Champagne-Gold Pearl Dust Motes
+        // 2. Floating 3D Champagne-Gold / Rose-Gold Pearl Dust Motes
         this.moteMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf6d388,
+            color: initialAmb.moteColor,
             metalness: 0.9,
             roughness: 0.15,
             clearcoat: 0.82,
-            emissive: 0x623e0e,
-            emissiveIntensity: 0.32
+            emissive: initialAmb.moteEmissive,
+            emissiveIntensity: initialAmb.moteEmissiveIntensity
         });
 
         this.moteMesh = new THREE.InstancedMesh(
@@ -2008,6 +2250,46 @@ class AmbientPetalsStage {
         this.renderer.compile(this.scene, this.camera);
     }
 
+    _cloneAmbientTheme(a) {
+        return {
+            exposure: a.exposure,
+            envIntensity: a.envIntensity,
+            keyColor: new THREE.Color(a.keyColor),
+            keyIntensity: a.keyIntensity,
+            rimColor: new THREE.Color(a.rimColor),
+            rimIntensity: a.rimIntensity,
+            ambientColor: new THREE.Color(a.ambientColor),
+            ambientIntensity: a.ambientIntensity,
+            petalColor: new THREE.Color(a.petalColor),
+            petalSheenColor: new THREE.Color(a.petalSheenColor),
+            petalEmissive: new THREE.Color(a.petalEmissive),
+            petalEmissiveIntensity: a.petalEmissiveIntensity,
+            moteColor: new THREE.Color(a.moteColor),
+            moteEmissive: new THREE.Color(a.moteEmissive),
+            moteEmissiveIntensity: a.moteEmissiveIntensity
+        };
+    }
+
+    _getOrCreateEnv(themeKey) {
+        const key = resolveThemeKey(themeKey);
+        if (this.envCache.has(key)) return this.envCache.get(key);
+        const rt = createBlenderStudioEnvironment(this.renderer, 0.05, key);
+        this.envCache.set(key, rt);
+        return rt;
+    }
+
+    setTheme(themeKey) {
+        const canonical = resolveThemeKey(themeKey);
+        const ambCfg = (STUDIO_THEMES[canonical] || STUDIO_THEMES.valentime).ambient;
+        this.currentThemeKey = canonical;
+        this.fromTheme = this._cloneAmbientTheme(this.currentTheme);
+        this.targetTheme = this._cloneAmbientTheme(ambCfg);
+        this.themeMorphElapsed = 0;
+
+        const envRT = this._getOrCreateEnv(canonical);
+        this.scene.environment = envRT.texture;
+    }
+
     setExternalPointer(nx, ny) {
         this.pointerTargetX = clamp(nx, -1, 1);
         this.pointerTargetY = clamp(-ny, -1, 1); // convert screen-down ny -> world-up Y
@@ -2032,6 +2314,47 @@ class AmbientPetalsStage {
 
     update(dt, elapsed, audioPlaying, scrollProgress) {
         if (this.disposed) return;
+
+        // Smooth 520ms Studio Theme transition for ambient lights, petals, and gold motes
+        if (this.themeMorphElapsed < this.themeMorphDuration) {
+            this.themeMorphElapsed = Math.min(this.themeMorphDuration, this.themeMorphElapsed + dt);
+            const tt = easeOutCubic(this.themeMorphElapsed / this.themeMorphDuration);
+            const fT = this.fromTheme;
+            const gT = this.targetTheme;
+            const cT = this.currentTheme;
+
+            cT.exposure = lerp(fT.exposure, gT.exposure, tt);
+            cT.envIntensity = lerp(fT.envIntensity, gT.envIntensity, tt);
+            cT.keyColor.copy(fT.keyColor).lerp(gT.keyColor, tt);
+            cT.keyIntensity = lerp(fT.keyIntensity, gT.keyIntensity, tt);
+            cT.rimColor.copy(fT.rimColor).lerp(gT.rimColor, tt);
+            cT.rimIntensity = lerp(fT.rimIntensity, gT.rimIntensity, tt);
+            cT.ambientColor.copy(fT.ambientColor).lerp(gT.ambientColor, tt);
+            cT.ambientIntensity = lerp(fT.ambientIntensity, gT.ambientIntensity, tt);
+            cT.petalColor.copy(fT.petalColor).lerp(gT.petalColor, tt);
+            cT.petalSheenColor.copy(fT.petalSheenColor).lerp(gT.petalSheenColor, tt);
+            cT.petalEmissive.copy(fT.petalEmissive).lerp(gT.petalEmissive, tt);
+            cT.petalEmissiveIntensity = lerp(fT.petalEmissiveIntensity, gT.petalEmissiveIntensity, tt);
+            cT.moteColor.copy(fT.moteColor).lerp(gT.moteColor, tt);
+            cT.moteEmissive.copy(fT.moteEmissive).lerp(gT.moteEmissive, tt);
+            cT.moteEmissiveIntensity = lerp(fT.moteEmissiveIntensity, gT.moteEmissiveIntensity, tt);
+
+            this.renderer.toneMappingExposure = cT.exposure;
+            this.scene.environmentIntensity = cT.envIntensity;
+            this.keyLight.color.copy(cT.keyColor);
+            this.keyLight.intensity = cT.keyIntensity;
+            this.rimLight.color.copy(cT.rimColor);
+            this.rimLight.intensity = cT.rimIntensity;
+            this.ambientLight.color.copy(cT.ambientColor);
+            this.ambientLight.intensity = cT.ambientIntensity;
+            this.petalMat.color.copy(cT.petalColor);
+            this.petalMat.sheenColor.copy(cT.petalSheenColor);
+            this.petalMat.emissive.copy(cT.petalEmissive);
+            this.petalMat.emissiveIntensity = cT.petalEmissiveIntensity;
+            this.moteMat.color.copy(cT.moteColor);
+            this.moteMat.emissive.copy(cT.moteEmissive);
+            this.moteMat.emissiveIntensity = cT.moteEmissiveIntensity;
+        }
 
         const smoothScroll = stepSpring(this.scrollSpring, scrollProgress, 5.5, dt);
         const px = stepSpring(this.pointerSpringX, this.pointerTargetX, 6.0, dt);
@@ -2143,7 +2466,10 @@ class AmbientPetalsStage {
         window.removeEventListener('pointermove', this._onPointerMove);
         this.petalMat.dispose();
         this.moteMat.dispose();
-        if (this.envRT) this.envRT.dispose();
+        if (this.envCache) {
+            this.envCache.forEach((rt) => rt.dispose());
+            this.envCache.clear();
+        }
         this.renderer.dispose();
     }
 }
@@ -2159,6 +2485,7 @@ const Valentime3D = (() => {
     let lastTimestamp = 0;
     let elapsed = 0;
     let currentMaterial = 'pearl';
+    let currentTheme = 'valentime';
     let audioPlaying = false;
     let scrollProgress = 0;
 
@@ -2275,12 +2602,18 @@ const Valentime3D = (() => {
         }
 
         currentMaterial = resolvePresetKey(config.initialMaterial || 'pearl');
+        const domTheme =
+            typeof document !== 'undefined' && document.documentElement
+                ? document.documentElement.getAttribute('data-theme')
+                : null;
+        currentTheme = resolveThemeKey(config.initialTheme || domTheme || 'valentime');
         const reduced = isReducedMotion();
         const shared = buildSharedResources();
 
         try {
             if (bgCanvas) {
                 bgStage = new AmbientPetalsStage(bgCanvas, {
+                    initialTheme: currentTheme,
                     reducedMotion: reduced,
                     shared
                 });
@@ -2289,6 +2622,7 @@ const Valentime3D = (() => {
                 heroStage = new HeartStage(heroCanvas, {
                     kind: 'hero',
                     initialMaterial: currentMaterial,
+                    initialTheme: currentTheme,
                     reducedMotion: reduced,
                     shared
                 });
@@ -2297,6 +2631,7 @@ const Valentime3D = (() => {
                 keepsakeStage = new HeartStage(keepsakeCanvas, {
                     kind: 'keepsake',
                     initialMaterial: currentMaterial,
+                    initialTheme: currentTheme,
                     reducedMotion: reduced,
                     shared
                 });
@@ -2356,6 +2691,19 @@ const Valentime3D = (() => {
 
     function getMaterial() {
         return currentMaterial;
+    }
+
+    function setTheme(themeKey) {
+        const canonical = resolveThemeKey(themeKey);
+        currentTheme = canonical;
+        if (bgStage) bgStage.setTheme(canonical);
+        if (heroStage) heroStage.setTheme(canonical);
+        if (keepsakeStage) keepsakeStage.setTheme(canonical);
+        return canonical;
+    }
+
+    function getTheme() {
+        return currentTheme;
     }
 
     function pulseHeart(target = 'both') {
@@ -2423,9 +2771,14 @@ const Valentime3D = (() => {
         get presets() {
             return Object.keys(MATERIAL_PRESETS);
         },
+        get themes() {
+            return Object.keys(STUDIO_THEMES);
+        },
         init,
         setMaterial,
         getMaterial,
+        setTheme,
+        getTheme,
         pulseHeart,
         setScrollProgress,
         setAudioPlaying,
