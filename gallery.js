@@ -34,7 +34,6 @@
     lbBackdropImg: null,
     lbChapter: null,
     lbDate: null,
-    lbCounter: null,
     lbSlideshowBtn: null,
     lbCloseBtn: null,
     lbStage: null,
@@ -106,7 +105,6 @@
       '.lg-chapter-dot::after { content: ""; width: 4px; height: 4px; background: #da0000; display: block; }',
       '.lg-chapter-info { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }',
       '.lg-chapter-title { margin: 0; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }',
-      '.lg-chapter-meta { font-size: 0.85rem; opacity: 0.72; letter-spacing: 0.04em; }',
       '.lg-chapter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: start; }',
       '.lg-card { margin: 0; }',
       '.lg-card-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; color: inherit; }',
@@ -123,7 +121,6 @@
       '.lg-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }',
       '.lg-chapter-label { font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #f4c88e; font-size: 0.92rem; }',
       '.lg-meta-date { font-size: 0.84rem; color: rgba(250, 244, 236, 0.86); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(244, 200, 142, 0.32); background: rgba(255, 248, 238, 0.07); }',
-      '.lg-counter { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: rgba(250, 244, 236, 0.62); letter-spacing: 0.06em; }',
       '.lg-actions { display: flex; align-items: center; gap: 8px; }',
       '.lg-btn { appearance: none; border: 1px solid rgba(244, 200, 142, 0.34); background: rgba(24, 18, 22, 0.72); color: #faf4ec; border-radius: 999px; padding: 8px 14px; font-size: 0.84rem; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(12px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
       '.lg-btn:hover { background: rgba(244, 200, 142, 0.18); border-color: rgba(244, 200, 142, 0.65); }',
@@ -175,52 +172,6 @@
     ].join('\n');
     var head = document.head || document.documentElement;
     head.insertBefore(style, head.firstChild);
-  }
-
-  function getCounts() {
-    var total = state.photos.length;
-    var portrait = 0;
-    var landscape = 0;
-    for (var i = 0; i < total; i++) {
-      if (state.photos[i].orientation === 'portrait') portrait++;
-      else if (state.photos[i].orientation === 'landscape') landscape++;
-    }
-    return { all: total, portrait: portrait, landscape: landscape };
-  }
-
-  function updateFilterBadges() {
-    var counts = getCounts();
-    var scopes = [els.filters, document];
-    var seen = [];
-    for (var s = 0; s < scopes.length; s++) {
-      if (!scopes[s]) continue;
-      var badges = scopes[s].querySelectorAll('[data-filter-count]');
-      for (var i = 0; i < badges.length; i++) {
-        var el = badges[i];
-        if (seen.indexOf(el) !== -1) continue;
-        seen.push(el);
-        var key = el.getAttribute('data-filter-count');
-        if (Object.prototype.hasOwnProperty.call(counts, key)) {
-          el.textContent = String(counts[key]);
-        }
-      }
-    }
-  }
-
-  function updateCountLabel(shownCount) {
-    if (!els.count) return;
-    var total = state.photos.length;
-    els.count.dataset.shown = String(shownCount);
-    els.count.dataset.total = String(total);
-    if (state.filter === 'all') {
-      els.count.textContent = total + ' khoảnh khắc theo dòng thời gian';
-    } else if (state.filter === 'portrait') {
-      els.count.textContent = shownCount + ' / ' + total + ' ảnh dọc';
-    } else if (state.filter === 'landscape') {
-      els.count.textContent = shownCount + ' / ' + total + ' ảnh ngang';
-    } else {
-      els.count.textContent = shownCount + ' / ' + total + ' khoảnh khắc';
-    }
   }
 
   function attachImageLoadState(img, cardEl, fallbackSrc) {
@@ -287,12 +238,7 @@
       titleEl.className = 'lg-chapter-title';
       titleEl.textContent = group.title;
 
-      var metaEl = document.createElement('span');
-      metaEl.className = 'lg-chapter-meta';
-      metaEl.textContent = group.items.length + ' khoảnh khắc';
-
       info.appendChild(titleEl);
-      info.appendChild(metaEl);
       head.appendChild(dot);
       head.appendChild(info);
 
@@ -429,10 +375,6 @@
         }
         chapter.hidden = chapterShown === 0;
         chapter.classList.toggle('is-hidden', chapterShown === 0);
-        var meta = chapter.querySelector('.lg-chapter-meta');
-        if (meta) {
-          meta.textContent = chapterShown + ' khoảnh khắc';
-        }
       }
     } else {
       shown = getFilteredIndices().length;
@@ -447,7 +389,6 @@
       }
     }
 
-    updateCountLabel(shown);
     return shown;
   }
 
@@ -471,7 +412,6 @@
       '  <div class="lg-meta">',
       '    <span class="lg-chapter-label"></span>',
       '    <span class="lg-meta-date"></span>',
-      '    <span class="lg-counter"></span>',
       '  </div>',
       '  <div class="lg-actions">',
       '    <button type="button" class="lg-btn lg-slideshow-toggle" aria-pressed="false" aria-label="Bật hoặc dừng trình chiếu kỷ niệm">',
@@ -499,7 +439,6 @@
     els.lbBackdropImg = root.querySelector('.lg-backdrop-img');
     els.lbChapter = root.querySelector('.lg-chapter-label');
     els.lbDate = root.querySelector('.lg-meta-date');
-    els.lbCounter = root.querySelector('.lg-counter');
     els.lbSlideshowBtn = root.querySelector('.lg-slideshow-toggle');
     els.lbCloseBtn = root.querySelector('.lg-close');
     els.lbStage = root.querySelector('.lg-stage');
@@ -626,9 +565,6 @@
     }
     if (els.lbDate) {
       els.lbDate.textContent = dateText;
-    }
-    if (els.lbCounter) {
-      els.lbCounter.textContent = (state.navPos + 1) + ' / ' + state.navIndices.length;
     }
     if (els.lbBackdropImg) {
       els.lbBackdropImg.style.backgroundImage = 'url("' + photo.thumb + '")';
@@ -955,7 +891,6 @@
     }
 
     buildGrid();
-    updateFilterBadges();
     setView(opts.initialView || state.view || 'timeline');
     setFilter(opts.initialFilter || state.filter || 'all');
 

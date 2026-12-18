@@ -456,17 +456,8 @@
     }
 
     /* ======================================================================
-       6. DYNAMIC PHOTO COUNTS & ZERO-NUMBER OVAL CAMEO HIGHLIGHT RAIL
+       6. ZERO-NUMBER OVAL CAMEO HIGHLIGHT RAIL
        ====================================================================== */
-    function syncPhotoTotalLabels() {
-        const photos = getAllPhotos();
-        if (photos.length === 0) return;
-        const total = String(photos.length);
-        document.querySelectorAll('[data-photo-total]').forEach((el) => {
-            el.textContent = total;
-        });
-    }
-
     function renderCameoRail() {
         const rail = document.getElementById('cameo-rail');
         if (!rail) return;
@@ -781,9 +772,8 @@
                 }
             }
 
-            if (latestState.usingFallback) setNotice('Giai điệu hộp nhạc', true);
-            else if (isError) setNotice('Mở trên YouTube', true);
-            else if (waitingGesture) setNotice('Chạm để bật nhạc (1:40)', false);
+            if (latestState.usingFallback) setNotice('Hộp nhạc', true);
+            else if (isError) setNotice('YouTube', true);
             else setNotice('', false);
         }
 
@@ -1049,7 +1039,7 @@
                     .to('.hero-numeral--left', { x: -34, y: -28, opacity: 0.45, ease: 'none' }, 0)
                     .to('.hero-numeral--right', { x: 34, y: -28, opacity: 0.45, ease: 'none' }, 0)
                     .to('.hero-crimson-script', { y: -24, ease: 'none' }, 0)
-                    .to('.hero-tagline, .hero-subline, .hero-cta-group', { y: -20, opacity: 0.55, ease: 'none' }, 0);
+                    .to('.hero-tagline, .hero-cta-group', { y: -20, opacity: 0.55, ease: 'none' }, 0);
             }
 
             // Smooth blur-to-crisp narrative beats
@@ -1334,7 +1324,7 @@
         if (!window.LetterGallery || typeof window.LetterGallery.init !== 'function') return;
         window.LetterGallery.init({
             gridEl: '#gallery-grid',
-            countEl: '#gallery-count',
+            countEl: null,
             filterContainerEl: '#gallery-filters',
             viewToggleEl: '#gallery-view-toggle',
             slideshowBtnEl: '#gallery-slideshow-btn',
@@ -1346,7 +1336,6 @@
        BOOT
        ====================================================================== */
     function init() {
-        syncPhotoTotalLabels();
         initPreloader();
         init3DOrchestration();
         initMagneticCursor();
