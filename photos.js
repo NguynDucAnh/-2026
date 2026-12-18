@@ -1,6 +1,6 @@
 /**
- * photos.js — All 52 EXIF-corrected, web-optimized anniversary memories
- * Exposes window.LETTER_PHOTOS, window.LETTER_PHOTO_COUNT, window.LETTER_HERO_IDS, window.LETTER_HERO_PHOTOS
+ * photos.js — All 52 EXIF-corrected anniversary memories sorted in true chronological Timeline order
+ * Exposes window.LETTER_PHOTOS, window.LETTER_PHOTO_COUNT, window.LETTER_TIMELINE_CHAPTERS, window.LETTER_HERO_IDS, window.LETTER_HERO_PHOTOS
  */
 (function (global) {
   'use strict';
@@ -8,7 +8,6 @@
   var PHOTOS = [
     {
       "id": 1,
-      "num": "01",
       "filename": "IMG_4048.JPG",
       "thumb": "./gallery-assets/thumbs/01.jpg",
       "full": "./gallery-assets/full/01.jpg",
@@ -19,11 +18,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-01-14T20:22:01",
-      "dateLabel": "14.01.2026"
+      "dateLabel": "14.01.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-01",
+      "chapterTitle": "Tháng 01 · 2026"
     },
     {
       "id": 2,
-      "num": "02",
       "filename": "IMG_7466.JPG",
       "thumb": "./gallery-assets/thumbs/02.jpg",
       "full": "./gallery-assets/full/02.jpg",
@@ -34,11 +35,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-01-14T20:33:04",
-      "dateLabel": "14.01.2026"
+      "dateLabel": "14.01.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-01",
+      "chapterTitle": "Tháng 01 · 2026"
     },
     {
       "id": 3,
-      "num": "03",
       "filename": "IMG_7467.JPG",
       "thumb": "./gallery-assets/thumbs/03.jpg",
       "full": "./gallery-assets/full/03.jpg",
@@ -49,11 +52,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-01-14T20:39:26",
-      "dateLabel": "14.01.2026"
+      "dateLabel": "14.01.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-01",
+      "chapterTitle": "Tháng 01 · 2026"
     },
     {
       "id": 4,
-      "num": "04",
       "filename": "IMG_4054.JPG",
       "thumb": "./gallery-assets/thumbs/04.jpg",
       "full": "./gallery-assets/full/04.jpg",
@@ -64,11 +69,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-01-14T21:02:32",
-      "dateLabel": "14.01.2026"
+      "dateLabel": "14.01.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-01",
+      "chapterTitle": "Tháng 01 · 2026"
     },
     {
       "id": 5,
-      "num": "05",
       "filename": "PCNR9601.JPEG",
       "thumb": "./gallery-assets/thumbs/05.jpg",
       "full": "./gallery-assets/full/05.jpg",
@@ -79,11 +86,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-02-10T17:03:12",
-      "dateLabel": "10.02.2026"
+      "dateLabel": "10.02.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
     },
     {
       "id": 6,
-      "num": "06",
       "filename": "QDDN6306.JPEG",
       "thumb": "./gallery-assets/thumbs/06.jpg",
       "full": "./gallery-assets/full/06.jpg",
@@ -94,11 +103,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-02-10T17:04:48",
-      "dateLabel": "10.02.2026"
+      "dateLabel": "10.02.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
     },
     {
       "id": 7,
-      "num": "07",
       "filename": "AUUH5137.JPEG",
       "thumb": "./gallery-assets/thumbs/07.jpg",
       "full": "./gallery-assets/full/07.jpg",
@@ -109,11 +120,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-02-10T17:05:05",
-      "dateLabel": "10.02.2026"
+      "dateLabel": "10.02.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
     },
     {
       "id": 8,
-      "num": "08",
       "filename": "SJHT3555.JPEG",
       "thumb": "./gallery-assets/thumbs/08.jpg",
       "full": "./gallery-assets/full/08.jpg",
@@ -124,11 +137,30 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-02-10T17:05:06",
-      "dateLabel": "10.02.2026"
+      "dateLabel": "10.02.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
     },
     {
       "id": 9,
-      "num": "09",
+      "filename": "IMG_5533.JPEG",
+      "thumb": "./gallery-assets/thumbs/49.jpg",
+      "full": "./gallery-assets/full/49.jpg",
+      "width": 1067,
+      "height": 1600,
+      "thumbWidth": 640,
+      "thumbHeight": 960,
+      "aspectRatio": 0.6669,
+      "orientation": "portrait",
+      "dateISO": "2026-02-10T19:49:18",
+      "dateLabel": "10.02.2026",
+      "dateSource": "file",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
+    },
+    {
+      "id": 10,
       "filename": "IMG_5534.JPEG",
       "thumb": "./gallery-assets/thumbs/09.jpg",
       "full": "./gallery-assets/full/09.jpg",
@@ -139,11 +171,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-02-10T20:04:16",
-      "dateLabel": "10.02.2026"
+      "dateLabel": "10.02.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
     },
     {
-      "id": 10,
-      "num": "10",
+      "id": 11,
       "filename": "IMG_5535.JPEG",
       "thumb": "./gallery-assets/thumbs/10.jpg",
       "full": "./gallery-assets/full/10.jpg",
@@ -154,11 +188,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-02-10T20:05:48",
-      "dateLabel": "10.02.2026"
+      "dateLabel": "10.02.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-02",
+      "chapterTitle": "Tháng 02 · 2026"
     },
     {
-      "id": 11,
-      "num": "11",
+      "id": 12,
       "filename": "IMG_E7836.JPG",
       "thumb": "./gallery-assets/thumbs/11.jpg",
       "full": "./gallery-assets/full/11.jpg",
@@ -169,11 +205,81 @@
       "aspectRatio": 1.7778,
       "orientation": "landscape",
       "dateISO": "2026-03-08T19:39:18",
-      "dateLabel": "08.03.2026"
+      "dateLabel": "08.03.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-03",
+      "chapterTitle": "Tháng 03 · 2026"
     },
     {
-      "id": 12,
-      "num": "12",
+      "id": 13,
+      "filename": "GZPC0878.JPG",
+      "thumb": "./gallery-assets/thumbs/48.jpg",
+      "full": "./gallery-assets/full/48.jpg",
+      "width": 900,
+      "height": 1600,
+      "thumbWidth": 619,
+      "thumbHeight": 1100,
+      "aspectRatio": 0.5625,
+      "orientation": "portrait",
+      "dateISO": "2026-03-18T23:59:44",
+      "dateLabel": "18.03.2026",
+      "dateSource": "file",
+      "chapterKey": "2026-03",
+      "chapterTitle": "Tháng 03 · 2026"
+    },
+    {
+      "id": 14,
+      "filename": "IMG_7995.JPG",
+      "thumb": "./gallery-assets/thumbs/50.jpg",
+      "full": "./gallery-assets/full/50.jpg",
+      "width": 1200,
+      "height": 1600,
+      "thumbWidth": 640,
+      "thumbHeight": 853,
+      "aspectRatio": 0.75,
+      "orientation": "portrait",
+      "dateISO": "2026-03-19T17:49:54",
+      "dateLabel": "19.03.2026",
+      "dateSource": "file",
+      "chapterKey": "2026-03",
+      "chapterTitle": "Tháng 03 · 2026"
+    },
+    {
+      "id": 15,
+      "filename": "IMG_7996.JPG",
+      "thumb": "./gallery-assets/thumbs/51.jpg",
+      "full": "./gallery-assets/full/51.jpg",
+      "width": 1200,
+      "height": 1600,
+      "thumbWidth": 640,
+      "thumbHeight": 853,
+      "aspectRatio": 0.75,
+      "orientation": "portrait",
+      "dateISO": "2026-03-19T17:49:56",
+      "dateLabel": "19.03.2026",
+      "dateSource": "file",
+      "chapterKey": "2026-03",
+      "chapterTitle": "Tháng 03 · 2026"
+    },
+    {
+      "id": 16,
+      "filename": "QIJD1188.JPG",
+      "thumb": "./gallery-assets/thumbs/52.jpg",
+      "full": "./gallery-assets/full/52.jpg",
+      "width": 900,
+      "height": 1600,
+      "thumbWidth": 619,
+      "thumbHeight": 1100,
+      "aspectRatio": 0.5625,
+      "orientation": "portrait",
+      "dateISO": "2026-04-11T21:45:29",
+      "dateLabel": "11.04.2026",
+      "dateSource": "file",
+      "chapterKey": "2026-04",
+      "chapterTitle": "Tháng 04 · 2026"
+    },
+    {
+      "id": 17,
       "filename": "IMG_8261.JPG",
       "thumb": "./gallery-assets/thumbs/12.jpg",
       "full": "./gallery-assets/full/12.jpg",
@@ -184,11 +290,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-04-12T23:30:02",
-      "dateLabel": "12.04.2026"
+      "dateLabel": "12.04.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-04",
+      "chapterTitle": "Tháng 04 · 2026"
     },
     {
-      "id": 13,
-      "num": "13",
+      "id": 18,
       "filename": "UIFS9931.JPG",
       "thumb": "./gallery-assets/thumbs/13.jpg",
       "full": "./gallery-assets/full/13.jpg",
@@ -199,11 +307,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-04-14T15:29:30",
-      "dateLabel": "14.04.2026"
+      "dateLabel": "14.04.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-04",
+      "chapterTitle": "Tháng 04 · 2026"
     },
     {
-      "id": 14,
-      "num": "14",
+      "id": 19,
       "filename": "IVFQ5997.JPG",
       "thumb": "./gallery-assets/thumbs/14.jpg",
       "full": "./gallery-assets/full/14.jpg",
@@ -214,11 +324,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-04-14T15:29:40",
-      "dateLabel": "14.04.2026"
+      "dateLabel": "14.04.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-04",
+      "chapterTitle": "Tháng 04 · 2026"
     },
     {
-      "id": 15,
-      "num": "15",
+      "id": 20,
       "filename": "IMG_9117.JPG",
       "thumb": "./gallery-assets/thumbs/15.jpg",
       "full": "./gallery-assets/full/15.jpg",
@@ -229,11 +341,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-05-22T09:55:08",
-      "dateLabel": "22.05.2026"
+      "dateLabel": "22.05.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-05",
+      "chapterTitle": "Tháng 05 · 2026"
     },
     {
-      "id": 16,
-      "num": "16",
+      "id": 21,
       "filename": "IMG_9295.JPG",
       "thumb": "./gallery-assets/thumbs/16.jpg",
       "full": "./gallery-assets/full/16.jpg",
@@ -244,11 +358,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-05-31T16:17:43",
-      "dateLabel": "31.05.2026"
+      "dateLabel": "31.05.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-05",
+      "chapterTitle": "Tháng 05 · 2026"
     },
     {
-      "id": 17,
-      "num": "17",
+      "id": 22,
       "filename": "IMG_9672.JPG",
       "thumb": "./gallery-assets/thumbs/17.jpg",
       "full": "./gallery-assets/full/17.jpg",
@@ -259,11 +375,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-06-19T21:07:02",
-      "dateLabel": "19.06.2026"
+      "dateLabel": "19.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 18,
-      "num": "18",
+      "id": 23,
       "filename": "IMG_9677.JPG",
       "thumb": "./gallery-assets/thumbs/18.jpg",
       "full": "./gallery-assets/full/18.jpg",
@@ -274,11 +392,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:52:56",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 19,
-      "num": "19",
+      "id": 24,
       "filename": "IMG_9678.JPG",
       "thumb": "./gallery-assets/thumbs/19.jpg",
       "full": "./gallery-assets/full/19.jpg",
@@ -289,11 +409,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:53:28",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 20,
-      "num": "20",
+      "id": 25,
       "filename": "IMG_9679.JPG",
       "thumb": "./gallery-assets/thumbs/20.jpg",
       "full": "./gallery-assets/full/20.jpg",
@@ -304,11 +426,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:53:35",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 21,
-      "num": "21",
+      "id": 26,
       "filename": "IMG_9680.JPG",
       "thumb": "./gallery-assets/thumbs/21.jpg",
       "full": "./gallery-assets/full/21.jpg",
@@ -319,11 +443,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:53:42",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 22,
-      "num": "22",
+      "id": 27,
       "filename": "IMG_9681.JPG",
       "thumb": "./gallery-assets/thumbs/22.jpg",
       "full": "./gallery-assets/full/22.jpg",
@@ -334,11 +460,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:53:51",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 23,
-      "num": "23",
+      "id": 28,
       "filename": "IMG_9682.JPG",
       "thumb": "./gallery-assets/thumbs/23.jpg",
       "full": "./gallery-assets/full/23.jpg",
@@ -349,11 +477,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:53:55",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 24,
-      "num": "24",
+      "id": 29,
       "filename": "IMG_9683.JPG",
       "thumb": "./gallery-assets/thumbs/24.jpg",
       "full": "./gallery-assets/full/24.jpg",
@@ -364,11 +494,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:53:58",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 25,
-      "num": "25",
+      "id": 30,
       "filename": "IMG_9684.JPG",
       "thumb": "./gallery-assets/thumbs/25.jpg",
       "full": "./gallery-assets/full/25.jpg",
@@ -379,11 +511,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:54:01",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 26,
-      "num": "26",
+      "id": 31,
       "filename": "IMG_9685.JPG",
       "thumb": "./gallery-assets/thumbs/26.jpg",
       "full": "./gallery-assets/full/26.jpg",
@@ -394,11 +528,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-06-20T10:54:44",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 27,
-      "num": "27",
+      "id": 32,
       "filename": "IMG_9686.JPG",
       "thumb": "./gallery-assets/thumbs/27.jpg",
       "full": "./gallery-assets/full/27.jpg",
@@ -409,11 +545,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:31",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 28,
-      "num": "28",
+      "id": 33,
       "filename": "IMG_9687.JPG",
       "thumb": "./gallery-assets/thumbs/28.jpg",
       "full": "./gallery-assets/full/28.jpg",
@@ -424,11 +562,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:35",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 29,
-      "num": "29",
+      "id": 34,
       "filename": "IMG_9688.JPG",
       "thumb": "./gallery-assets/thumbs/29.jpg",
       "full": "./gallery-assets/full/29.jpg",
@@ -439,11 +579,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:39",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 30,
-      "num": "30",
+      "id": 35,
       "filename": "IMG_9689.JPG",
       "thumb": "./gallery-assets/thumbs/30.jpg",
       "full": "./gallery-assets/full/30.jpg",
@@ -454,11 +596,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:43",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 31,
-      "num": "31",
+      "id": 36,
       "filename": "IMG_9690.JPG",
       "thumb": "./gallery-assets/thumbs/31.jpg",
       "full": "./gallery-assets/full/31.jpg",
@@ -469,11 +613,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:47",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 32,
-      "num": "32",
+      "id": 37,
       "filename": "IMG_9691.JPG",
       "thumb": "./gallery-assets/thumbs/32.jpg",
       "full": "./gallery-assets/full/32.jpg",
@@ -484,11 +630,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:51",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 33,
-      "num": "33",
+      "id": 38,
       "filename": "IMG_9692.JPG",
       "thumb": "./gallery-assets/thumbs/33.jpg",
       "full": "./gallery-assets/full/33.jpg",
@@ -499,11 +647,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:55",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 34,
-      "num": "34",
+      "id": 39,
       "filename": "IMG_9693.JPG",
       "thumb": "./gallery-assets/thumbs/34.jpg",
       "full": "./gallery-assets/full/34.jpg",
@@ -514,11 +664,13 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": "2026-06-20T10:55:58",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 35,
-      "num": "35",
+      "id": 40,
       "filename": "IMG_9694.JPG",
       "thumb": "./gallery-assets/thumbs/35.jpg",
       "full": "./gallery-assets/full/35.jpg",
@@ -529,11 +681,13 @@
       "aspectRatio": 0.3331,
       "orientation": "portrait",
       "dateISO": "2026-06-20T10:56:04",
-      "dateLabel": "20.06.2026"
+      "dateLabel": "20.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 36,
-      "num": "36",
+      "id": 41,
       "filename": "IMG_0843.JPG",
       "thumb": "./gallery-assets/thumbs/36.jpg",
       "full": "./gallery-assets/full/36.jpg",
@@ -544,11 +698,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-06-22T11:23:33",
-      "dateLabel": "22.06.2026"
+      "dateLabel": "22.06.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-06",
+      "chapterTitle": "Tháng 06 · 2026"
     },
     {
-      "id": 37,
-      "num": "37",
+      "id": 42,
       "filename": "BMZZ9832.JPG",
       "thumb": "./gallery-assets/thumbs/37.jpg",
       "full": "./gallery-assets/full/37.jpg",
@@ -559,11 +715,13 @@
       "aspectRatio": 0.6669,
       "orientation": "portrait",
       "dateISO": "2026-08-23T17:41:15",
-      "dateLabel": "23.08.2026"
+      "dateLabel": "23.08.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-08",
+      "chapterTitle": "Tháng 08 · 2026"
     },
     {
-      "id": 38,
-      "num": "38",
+      "id": 43,
       "filename": "IMG_3093.JPG",
       "thumb": "./gallery-assets/thumbs/38.jpg",
       "full": "./gallery-assets/full/38.jpg",
@@ -574,11 +732,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-08-24T00:02:15",
-      "dateLabel": "24.08.2026"
+      "dateLabel": "24.08.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-08",
+      "chapterTitle": "Tháng 08 · 2026"
     },
     {
-      "id": 39,
-      "num": "39",
+      "id": 44,
       "filename": "IMG_3099.JPG",
       "thumb": "./gallery-assets/thumbs/39.jpg",
       "full": "./gallery-assets/full/39.jpg",
@@ -589,11 +749,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-08-24T09:21:26",
-      "dateLabel": "24.08.2026"
+      "dateLabel": "24.08.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-08",
+      "chapterTitle": "Tháng 08 · 2026"
     },
     {
-      "id": 40,
-      "num": "40",
+      "id": 45,
       "filename": "IMG_E1431.JPG",
       "thumb": "./gallery-assets/thumbs/40.jpg",
       "full": "./gallery-assets/full/40.jpg",
@@ -604,11 +766,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-08-27T20:52:38",
-      "dateLabel": "27.08.2026"
+      "dateLabel": "27.08.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-08",
+      "chapterTitle": "Tháng 08 · 2026"
     },
     {
-      "id": 41,
-      "num": "41",
+      "id": 46,
       "filename": "IMG_E1435.JPG",
       "thumb": "./gallery-assets/thumbs/41.jpg",
       "full": "./gallery-assets/full/41.jpg",
@@ -619,11 +783,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-08-27T20:53:10",
-      "dateLabel": "27.08.2026"
+      "dateLabel": "27.08.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-08",
+      "chapterTitle": "Tháng 08 · 2026"
     },
     {
-      "id": 42,
-      "num": "42",
+      "id": 47,
       "filename": "IMG_2331.JPG",
       "thumb": "./gallery-assets/thumbs/42.jpg",
       "full": "./gallery-assets/full/42.jpg",
@@ -634,11 +800,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-09-13T21:14:49",
-      "dateLabel": "13.09.2026"
+      "dateLabel": "13.09.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-09",
+      "chapterTitle": "Tháng 09 · 2026"
     },
     {
-      "id": 43,
-      "num": "43",
+      "id": 48,
       "filename": "IMG_2332.JPG",
       "thumb": "./gallery-assets/thumbs/43.jpg",
       "full": "./gallery-assets/full/43.jpg",
@@ -649,11 +817,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": "2026-09-13T21:20:15",
-      "dateLabel": "13.09.2026"
+      "dateLabel": "13.09.2026",
+      "dateSource": "exif",
+      "chapterKey": "2026-09",
+      "chapterTitle": "Tháng 09 · 2026"
     },
     {
-      "id": 44,
-      "num": "44",
+      "id": 49,
       "filename": "1797570349100_211459407100406565_7299133598636910721_4fc17766b7fab5d58296364589a15dcc.jpg",
       "thumb": "./gallery-assets/thumbs/44.jpg",
       "full": "./gallery-assets/full/44.jpg",
@@ -664,11 +834,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
+      "dateLabel": "Kỷ niệm 2026",
+      "dateSource": "undated",
+      "chapterKey": "undated",
+      "chapterTitle": "Những khoảnh khắc không ngày"
     },
     {
-      "id": 45,
-      "num": "45",
+      "id": 50,
       "filename": "1797570349130_211459407100406565_7299133598636910721_396ce06c1303b98709861fd2fc7ac0f3.jpg",
       "thumb": "./gallery-assets/thumbs/45.jpg",
       "full": "./gallery-assets/full/45.jpg",
@@ -679,11 +851,13 @@
       "aspectRatio": 0.6662,
       "orientation": "portrait",
       "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
+      "dateLabel": "Kỷ niệm 2026",
+      "dateSource": "undated",
+      "chapterKey": "undated",
+      "chapterTitle": "Những khoảnh khắc không ngày"
     },
     {
-      "id": 46,
-      "num": "46",
+      "id": 51,
       "filename": "1797570349145_211459407100406565_7299133598636910721_0724c222bb091e99a051faca7d63bd20.jpg",
       "thumb": "./gallery-assets/thumbs/46.jpg",
       "full": "./gallery-assets/full/46.jpg",
@@ -694,11 +868,13 @@
       "aspectRatio": 0.75,
       "orientation": "portrait",
       "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
+      "dateLabel": "Kỷ niệm 2026",
+      "dateSource": "undated",
+      "chapterKey": "undated",
+      "chapterTitle": "Những khoảnh khắc không ngày"
     },
     {
-      "id": 47,
-      "num": "47",
+      "id": 52,
       "filename": "1797570349158_211459407100406565_7299133598636910721_012f87b4c5dc00e8843cf3185a5fbe19.jpg",
       "thumb": "./gallery-assets/thumbs/47.jpg",
       "full": "./gallery-assets/full/47.jpg",
@@ -709,89 +885,66 @@
       "aspectRatio": 1.4995,
       "orientation": "landscape",
       "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
-    },
-    {
-      "id": 48,
-      "num": "48",
-      "filename": "GZPC0878.JPG",
-      "thumb": "./gallery-assets/thumbs/48.jpg",
-      "full": "./gallery-assets/full/48.jpg",
-      "width": 900,
-      "height": 1600,
-      "thumbWidth": 619,
-      "thumbHeight": 1100,
-      "aspectRatio": 0.5625,
-      "orientation": "portrait",
-      "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
-    },
-    {
-      "id": 49,
-      "num": "49",
-      "filename": "IMG_5533.JPEG",
-      "thumb": "./gallery-assets/thumbs/49.jpg",
-      "full": "./gallery-assets/full/49.jpg",
-      "width": 1067,
-      "height": 1600,
-      "thumbWidth": 640,
-      "thumbHeight": 960,
-      "aspectRatio": 0.6669,
-      "orientation": "portrait",
-      "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
-    },
-    {
-      "id": 50,
-      "num": "50",
-      "filename": "IMG_7995.JPG",
-      "thumb": "./gallery-assets/thumbs/50.jpg",
-      "full": "./gallery-assets/full/50.jpg",
-      "width": 1200,
-      "height": 1600,
-      "thumbWidth": 640,
-      "thumbHeight": 853,
-      "aspectRatio": 0.75,
-      "orientation": "portrait",
-      "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
-    },
-    {
-      "id": 51,
-      "num": "51",
-      "filename": "IMG_7996.JPG",
-      "thumb": "./gallery-assets/thumbs/51.jpg",
-      "full": "./gallery-assets/full/51.jpg",
-      "width": 1200,
-      "height": 1600,
-      "thumbWidth": 640,
-      "thumbHeight": 853,
-      "aspectRatio": 0.75,
-      "orientation": "portrait",
-      "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
-    },
-    {
-      "id": 52,
-      "num": "52",
-      "filename": "QIJD1188.JPG",
-      "thumb": "./gallery-assets/thumbs/52.jpg",
-      "full": "./gallery-assets/full/52.jpg",
-      "width": 900,
-      "height": 1600,
-      "thumbWidth": 619,
-      "thumbHeight": 1100,
-      "aspectRatio": 0.5625,
-      "orientation": "portrait",
-      "dateISO": null,
-      "dateLabel": "Kỷ niệm 2026"
+      "dateLabel": "Kỷ niệm 2026",
+      "dateSource": "undated",
+      "chapterKey": "undated",
+      "chapterTitle": "Những khoảnh khắc không ngày"
     }
   ];
 
-  var HERO_IDS = [29,42,36,46,0,10,20,15];
+  var CHAPTERS = [
+    {
+      "key": "2026-01",
+      "title": "Tháng 01 · 2026",
+      "count": 4
+    },
+    {
+      "key": "2026-02",
+      "title": "Tháng 02 · 2026",
+      "count": 7
+    },
+    {
+      "key": "2026-03",
+      "title": "Tháng 03 · 2026",
+      "count": 4
+    },
+    {
+      "key": "2026-04",
+      "title": "Tháng 04 · 2026",
+      "count": 4
+    },
+    {
+      "key": "2026-05",
+      "title": "Tháng 05 · 2026",
+      "count": 2
+    },
+    {
+      "key": "2026-06",
+      "title": "Tháng 06 · 2026",
+      "count": 20
+    },
+    {
+      "key": "2026-08",
+      "title": "Tháng 08 · 2026",
+      "count": 5
+    },
+    {
+      "key": "2026-09",
+      "title": "Tháng 09 · 2026",
+      "count": 2
+    },
+    {
+      "key": "undated",
+      "title": "Những khoảnh khắc không ngày",
+      "count": 4
+    }
+  ];
+
+  var HERO_IDS = [34,47,41,51,0,11,25,20];
 
   global.LETTER_PHOTOS = PHOTOS;
   global.LETTER_PHOTO_COUNT = PHOTOS.length;
+  global.LETTER_TIMELINE_CHAPTERS = CHAPTERS;
   global.LETTER_HERO_IDS = HERO_IDS;
   global.LETTER_HERO_PHOTOS = HERO_IDS.map(function (idx) { return PHOTOS[idx]; }).filter(Boolean);
 })(window);

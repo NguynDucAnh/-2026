@@ -1,12 +1,11 @@
 /* ==========================================================================
    Gửi Cá Dàng của ck — 19/12
-   Noomo Valentime Storytelling Engine:
-   - Preloader Veil & Velvet Crimson Petal Canvas
-   - Cursor-Tracking Obsidian CTA Glow & 3D Baroque Portal Tilt
-   - Blur-to-Crisp Narrative Beats & Oval Cameo Highlight Rail
-   - Heart Keepsake Studio (6 Finishes) + 19-Heart Milestone Celebration
-   - Pearl-Glass Music Widget & Header Sound Sync (window.LetterMusic)
-   - Full 52-Photo Gallery Wiring (window.LetterGallery)
+   Main UI Orchestrator:
+   - Blender-lit Three.js PBR 3D Engine Integration (window.Valentime3D)
+   - GSAP 3 + ScrollTrigger Storytelling Motion (graceful fallback)
+   - Right-Corner Spinning Cassette Deck + Autoplay Sync (window.LetterMusic)
+   - Chronological Timeline Gallery & Zero-Number Cameos (window.LetterGallery)
+   - Interactive 3D Heart Studio (6 PBR Finishes) + "Thả tim cho Hói 💛"
    ========================================================================== */
 
 (function () {
@@ -22,42 +21,42 @@
             coreB: '#F5E6D3',
             coreC: '#D6B485',
             vein: '#D7A85C',
-            aura: 'rgba(244, 200, 142, 0.44)'
+            aura: 'rgba(244, 200, 142, 0.42)'
         },
-        crimson: {
+        velvet: {
             coreA: '#FF6B74',
-            coreB: '#DA0000',
+            coreB: '#B50516',
             coreC: '#5C000C',
             vein: '#F9E4A4',
-            aura: 'rgba(218, 0, 0, 0.24)'
+            aura: 'rgba(218, 0, 0, 0.22)'
         },
         gold: {
             coreA: '#FFF9DF',
-            coreB: '#F9E4A4',
-            coreC: '#C89236',
+            coreB: '#F0C46C',
+            coreC: '#B88428',
             vein: '#FFF7D6',
-            aura: 'rgba(249, 228, 164, 0.56)'
+            aura: 'rgba(240, 196, 108, 0.52)'
+        },
+        rose: {
+            coreA: '#FFF2FD',
+            coreB: '#F7A6D4',
+            coreC: '#B85BB8',
+            vein: '#FFFFFF',
+            aura: 'rgba(247, 166, 212, 0.36)'
         },
         coral: {
             coreA: '#FFF0E8',
-            coreB: '#FFAF91',
+            coreB: '#FF9D7E',
             coreC: '#D46C56',
             vein: '#FFF4E8',
-            aura: 'rgba(255, 175, 145, 0.48)'
-        },
-        quartz: {
-            coreA: '#FFF2FD',
-            coreB: '#FF97F7',
-            coreC: '#B85BB8',
-            vein: '#FFFFFF',
-            aura: 'rgba(255, 151, 247, 0.34)'
+            aura: 'rgba(255, 157, 126, 0.46)'
         },
         jade: {
             coreA: '#F2FFF9',
-            coreB: '#B7FFE3',
+            coreB: '#8FE8C7',
             coreC: '#4FA98C',
             vein: '#FFFFFF',
-            aura: 'rgba(183, 255, 227, 0.48)'
+            aura: 'rgba(143, 232, 199, 0.44)'
         }
     };
 
@@ -93,7 +92,7 @@
     }
 
     /* ======================================================================
-       1. PRELOADER VEIL (#EAE0D9) — BRIEF DISSOLVE, ZERO BLOCKING
+       1. PRELOADER VEIL (#EAE0D9)
        ====================================================================== */
     function initPreloader() {
         const preloader = document.getElementById('preloader');
@@ -105,19 +104,44 @@
         }
 
         const dismiss = () => preloader.classList.add('is-done');
-        setTimeout(dismiss, 820);
+        setTimeout(dismiss, 760);
         preloader.addEventListener('click', dismiss, { once: true });
     }
 
     /* ======================================================================
-       2. VELVET CRIMSON ROSE PETALS & PEARL MOTES CANVAS (60FPS DPR-SCALED)
+       2. THREE.JS BLENDER 3D ENGINE + 2D FALLBACK CANVAS
        ====================================================================== */
-    function initVelvetPetalCanvas() {
+    let webglActive = false;
+    let fallbackCanvasStarted = false;
+
+    function boot3DEngine(api) {
+        if (webglActive || !api || typeof api.init !== 'function') return false;
+        try {
+            const ok = api.init({
+                bgCanvas: '#bg-canvas',
+                heroCanvas: '#hero-3d-canvas',
+                keepsakeCanvas: '#keepsake-3d-canvas',
+                initialMaterial: 'pearl'
+            });
+            if (ok) {
+                webglActive = true;
+                document.body.classList.add('has-webgl-3d');
+                return true;
+            }
+        } catch (err) {
+            // Graceful fallback to 2D canvas + SVG below
+        }
+        return false;
+    }
+
+    function init2DFallbackPetalCanvas() {
+        if (webglActive || fallbackCanvasStarted) return;
         const canvas = document.getElementById('bg-canvas');
         if (!canvas || !canvas.getContext) return;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
+        fallbackCanvasStarted = true;
         let width = window.innerWidth;
         let height = window.innerHeight;
         let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -125,39 +149,20 @@
         let rafId = null;
         let tick = 0;
 
-        const petalShades = [
-            { fill: '#DA0000', shade: '#A80614' },
-            { fill: '#C20512', shade: '#7E020C' },
-            { fill: '#9E0512', shade: '#5C000C' },
-            { fill: '#E34654', shade: '#B51526' }
-        ];
+        const shades = ['#DA0000', '#A80614', '#5C000C', '#E34654'];
 
-        function computeCount() {
-            if (prefersReducedMotion()) return width < 640 ? 12 : 18;
-            return width < 640 ? 22 : 34;
-        }
-
-        function createParticle(fromEdge) {
-            const isMote = Math.random() > 0.62;
-            const palette = petalShades[Math.floor(Math.random() * petalShades.length)];
-            const depth = 0.55 + Math.random() * 0.9;
-
+        function createParticle(fromTop) {
             return {
-                isMote,
                 x: Math.random() * width,
-                y: fromEdge ? -28 : Math.random() * height,
-                size: isMote ? 2.5 + Math.random() * 4.5 : (8 + Math.random() * 11) * depth,
-                speedY: isMote ? 0.14 + Math.random() * 0.25 : (0.34 + Math.random() * 0.52) * depth,
-                speedX: (Math.random() - 0.42) * 0.48,
-                swayAmp: 0.4 + Math.random() * 0.85,
+                y: fromTop ? -24 : Math.random() * height,
+                size: 7 + Math.random() * 9,
+                speedY: 0.35 + Math.random() * 0.5,
+                speedX: (Math.random() - 0.45) * 0.45,
                 swayOffset: Math.random() * Math.PI * 2,
-                rotation: Math.random() * Math.PI * 2,
-                rotSpeed: (Math.random() - 0.5) * 0.022,
-                flip: Math.random() * Math.PI * 2,
-                flipSpeed: 0.015 + Math.random() * 0.02,
-                opacity: isMote ? 0.22 + Math.random() * 0.32 : 0.46 + Math.random() * 0.36,
-                fill: palette.fill,
-                shade: palette.shade
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.02,
+                opacity: 0.45 + Math.random() * 0.35,
+                color: shades[Math.floor(Math.random() * shades.length)]
             };
         }
 
@@ -167,73 +172,40 @@
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.floor(width * dpr);
             canvas.height = Math.floor(height * dpr);
-            canvas.style.width = `${width}px`;
-            canvas.style.height = `${height}px`;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            const target = computeCount();
+            const target = width < 640 ? 18 : 28;
             while (particles.length < target) particles.push(createParticle(false));
             if (particles.length > target) particles.length = target;
-            if (prefersReducedMotion()) drawFrame(false);
-        }
-
-        function drawVelvetPetal(p) {
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rotation);
-            const scaleX = 0.45 + 0.55 * Math.abs(Math.cos(p.flip));
-            ctx.scale(scaleX, 1);
-            ctx.globalAlpha = p.opacity;
-
-            const grad = ctx.createRadialGradient(-p.size * 0.2, -p.size * 0.2, 1, 0, 0, p.size * 1.15);
-            grad.addColorStop(0, p.fill);
-            grad.addColorStop(1, p.shade);
-            ctx.fillStyle = grad;
-
-            ctx.beginPath();
-            ctx.moveTo(0, -p.size);
-            ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.55, p.size * 0.78, p.size * 0.55, 0, p.size * 0.92);
-            ctx.bezierCurveTo(-p.size * 0.78, p.size * 0.55, -p.size * 0.9, -p.size * 0.55, 0, -p.size);
-            ctx.fill();
-            ctx.restore();
         }
 
         function drawFrame(advance) {
             ctx.clearRect(0, 0, width, height);
             if (advance) tick += 0.014;
-
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
                 if (advance) {
                     p.y += p.speedY;
-                    p.x += p.speedX + Math.sin(tick + p.swayOffset) * p.swayAmp * 0.42;
-                    p.rotation += p.rotSpeed;
-                    p.flip += p.flipSpeed;
-
-                    if (p.y > height + 32) {
+                    p.x += p.speedX + Math.sin(tick + p.swayOffset) * 0.32;
+                    p.rot += p.rotSpeed;
+                    if (p.y > height + 28) {
                         particles[i] = createParticle(true);
                         continue;
                     }
-                    if (p.x < -36) p.x = width + 24;
-                    if (p.x > width + 36) p.x = -24;
                 }
-
-                if (p.isMote) {
-                    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.2);
-                    grad.addColorStop(0, `rgba(244, 200, 142, ${p.opacity})`);
-                    grad.addColorStop(1, 'rgba(244, 200, 142, 0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size * 2.2, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    drawVelvetPetal(p);
-                }
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size * 0.52, p.size * 0.9, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
             }
         }
 
         function loop() {
-            if (document.hidden || prefersReducedMotion()) {
+            if (document.hidden || prefersReducedMotion() || webglActive) {
                 rafId = null;
                 return;
             }
@@ -241,32 +213,39 @@
             rafId = requestAnimationFrame(loop);
         }
 
-        function startLoop() {
-            if (prefersReducedMotion()) {
-                drawFrame(false);
-                return;
-            }
-            if (!rafId && !document.hidden) {
-                rafId = requestAnimationFrame(loop);
-            }
+        window.addEventListener('resize', resize, { passive: true });
+        resize();
+        if (prefersReducedMotion()) drawFrame(false);
+        else rafId = requestAnimationFrame(loop);
+    }
+
+    function init3DOrchestration() {
+        if (window.Valentime3D && boot3DEngine(window.Valentime3D)) {
+            return;
         }
 
-        window.addEventListener('resize', resize, { passive: true });
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && rafId) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
-            } else if (!document.hidden) {
-                startLoop();
-            }
-        });
+        window.addEventListener(
+            'valentime3d:ready',
+            (event) => {
+                const api = (event && event.detail) || window.Valentime3D;
+                if (!boot3DEngine(api)) {
+                    init2DFallbackPetalCanvas();
+                }
+            },
+            { once: true }
+        );
 
-        resize();
-        startLoop();
+        // Fallback safeguard if module script doesn't provide WebGL shortly after load
+        setTimeout(() => {
+            if (!webglActive) {
+                if (window.Valentime3D && boot3DEngine(window.Valentime3D)) return;
+                init2DFallbackPetalCanvas();
+            }
+        }, 700);
     }
 
     /* ======================================================================
-       3. CURSOR-TRACKING OBSIDIAN CTA & 3D BAROQUE PORTAL TILT
+       3. CURSOR-TRACKING OBSIDIAN CTA GLOW
        ====================================================================== */
     function initCursorGlowButtons() {
         document.querySelectorAll('.btn-primary').forEach((btn) => {
@@ -281,24 +260,8 @@
         });
     }
 
-    function attachTilt(wrapperEl, cardEl, maxDeg) {
-        if (!wrapperEl || !cardEl || prefersReducedMotion()) return;
-        wrapperEl.addEventListener('pointermove', (event) => {
-            const rect = wrapperEl.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return;
-            const nx = (event.clientX - rect.left) / rect.width - 0.5;
-            const ny = (event.clientY - rect.top) / rect.height - 0.5;
-            const rx = (-ny * maxDeg * 2).toFixed(2);
-            const ry = (nx * maxDeg * 2).toFixed(2);
-            cardEl.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-        });
-        wrapperEl.addEventListener('pointerleave', () => {
-            cardEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        });
-    }
-
     /* ======================================================================
-       4. DYNAMIC PHOTO COUNTS & OVAL CAMEO HIGHLIGHT RAIL
+       4. DYNAMIC PHOTO COUNTS & ZERO-NUMBER OVAL CAMEO HIGHLIGHT RAIL
        ====================================================================== */
     function syncPhotoTotalLabels() {
         const photos = getAllPhotos();
@@ -321,31 +284,32 @@
         heroes.forEach((photo) => {
             const globalIndex = all.findIndex((p) => p.id === photo.id);
             const targetIdx = globalIndex >= 0 ? globalIndex : Math.max(0, (photo.id || 1) - 1);
+            const label = photo.dateLabel || photo.chapterTitle || 'Kỷ niệm 2026';
 
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'cameo-item';
             btn.dataset.photoIndex = String(targetIdx);
-            btn.setAttribute('aria-label', `Mở ảnh kỷ niệm #${photo.num}`);
+            btn.setAttribute('aria-label', `Mở ảnh kỷ niệm ngày ${label}`);
 
             const media = document.createElement('span');
             media.className = 'cameo-item__media';
 
             const img = document.createElement('img');
             img.src = photo.thumb;
-            img.alt = `Khoảnh khắc #${photo.num}`;
+            img.alt = `Khoảnh khắc ${label}`;
             img.loading = 'lazy';
             img.decoding = 'async';
             if (photo.thumbWidth) img.width = photo.thumbWidth;
             if (photo.thumbHeight) img.height = photo.thumbHeight;
 
-            const badge = document.createElement('span');
-            badge.className = 'cameo-item__num';
-            badge.textContent = `#${photo.num}`;
+            const dateBadge = document.createElement('span');
+            dateBadge.className = 'cameo-item__date';
+            dateBadge.textContent = label;
 
             media.appendChild(img);
             btn.appendChild(media);
-            btn.appendChild(badge);
+            btn.appendChild(dateBadge);
 
             btn.addEventListener('click', () => {
                 if (window.LetterGallery && typeof window.LetterGallery.openLightbox === 'function') {
@@ -361,7 +325,7 @@
     }
 
     /* ======================================================================
-       5. AMBIENT TAP SPARKLES & PARTICLE FIREWORKS
+       5. AMBIENT TAP SPARKLES
        ====================================================================== */
     function spawnSparkleBurst(x, y, count) {
         const glyphs = ['✦', '♡', '✧', '·'];
@@ -394,7 +358,7 @@
         document.addEventListener('click', (event) => {
             const target = event.target;
             if (!target || typeof target.closest !== 'function') return;
-            if (target.closest('button, a, [role="button"], .music-widget, .lg-lightbox, .site-header')) return;
+            if (target.closest('button, a, [role="button"], .cassette-widget, .lg-lightbox, .site-header')) return;
             if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
 
             spawnSparkleBurst(event.clientX, event.clientY, 5);
@@ -402,14 +366,15 @@
     }
 
     /* ======================================================================
-       6. PEARL-GLASS MUSIC WIDGET & HEADER SOUND SYNC (window.LetterMusic)
+       6. RIGHT-CORNER SPINNING CASSETTE DECK + AUTOPLAY & 3D AUDIO SYNC
        ====================================================================== */
     const musicBridge = {
         triggerOnOpen: () => {}
     };
 
-    function initMusicWidget() {
-        const widget = document.getElementById('music-widget');
+    function initCassetteMusicDeck() {
+        const widget = document.getElementById('cassette-widget');
+        const cassetteWindow = document.getElementById('cassette-window');
         const headerSoundBtn = document.getElementById('header-sound-btn');
         const headerSoundLabel = document.getElementById('header-sound-label');
         if (!widget) return;
@@ -440,8 +405,6 @@
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
         let lastKnownVolume = 80;
-        let userRequestedOpenPlay = false;
-        let autoplayNudgeTimer = null;
         let latestState = {
             state: 'idle',
             currentTime: DEFAULT_START_SECONDS,
@@ -451,6 +414,7 @@
             isMuted: false,
             usingFallback: false,
             autoplayBlocked: false,
+            waitingForGesture: false,
             trackTitle: 'để dành cho em',
             artist: 'Dangrangto',
             youtubeUrl: DEFAULT_YOUTUBE_URL,
@@ -482,6 +446,8 @@
             const isLoading = latestState.state === 'loading';
             const isError = latestState.state === 'error';
             const isMuted = Boolean(latestState.isMuted) || latestState.volume === 0;
+            const waitingGesture =
+                !isPlaying && Boolean(latestState.waitingForGesture || latestState.autoplayBlocked);
             const startSec = Number.isFinite(latestState.startSeconds)
                 ? latestState.startSeconds
                 : DEFAULT_START_SECONDS;
@@ -490,6 +456,12 @@
             if (latestState.volume > 0) lastKnownVolume = latestState.volume;
 
             widget.classList.toggle('is-playing', isPlaying);
+            widget.classList.toggle('is-waiting-gesture', waitingGesture);
+
+            // Sync Three.js 3D Heart rhythmic breathing with audio playback
+            if (window.Valentime3D && typeof window.Valentime3D.setAudioPlaying === 'function') {
+                window.Valentime3D.setAudioPlaying(isPlaying && !isMuted);
+            }
 
             // Sync Header Sound Button
             if (headerSoundBtn) {
@@ -523,6 +495,7 @@
                     playBtn.setAttribute('aria-label', 'Phát nhạc từ 1:40');
                     playBtn.setAttribute('title', 'Phát từ 1:40');
                     playBtn.setAttribute('aria-pressed', 'false');
+                    playBtn.classList.toggle('needs-tap', waitingGesture);
                 }
             }
 
@@ -537,15 +510,10 @@
             const dur = Number.isFinite(latestState.duration) ? latestState.duration : 0;
 
             if (timeEl) {
-                if (isLoading) {
-                    timeEl.textContent = 'Đang tải...';
-                } else if (latestState.usingFallback && isPlaying) {
-                    timeEl.textContent = 'Hộp nhạc';
-                } else if (dur > 0) {
-                    timeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-                } else {
-                    timeEl.textContent = formatTime(cur);
-                }
+                if (isLoading) timeEl.textContent = 'Đang tải...';
+                else if (latestState.usingFallback && isPlaying) timeEl.textContent = 'Hộp nhạc';
+                else if (dur > 0) timeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+                else timeEl.textContent = formatTime(cur);
             }
 
             if (progressFill) {
@@ -565,43 +533,36 @@
                 }
             }
 
-            if (isPlaying) {
-                userRequestedOpenPlay = false;
-                if (autoplayNudgeTimer) {
-                    clearTimeout(autoplayNudgeTimer);
-                    autoplayNudgeTimer = null;
-                }
-            }
-
             if (latestState.usingFallback) {
-                setNotice('Đang phát giai điệu hộp nhạc dự phòng', true);
-                if (playBtn) playBtn.classList.remove('needs-tap');
+                setNotice('Giai điệu hộp nhạc', true);
             } else if (isError) {
-                setNotice('Chưa thể phát trực tiếp trên trình duyệt này', true);
-                if (playBtn) playBtn.classList.remove('needs-tap');
-            } else if (latestState.autoplayBlocked && !isPlaying) {
-                setNotice('Chạm để phát nhạc từ 1:40', false);
-                if (playBtn) playBtn.classList.add('needs-tap');
-            } else if (!isPlaying && !isLoading && userRequestedOpenPlay) {
-                setNotice('Chạm để phát nhạc từ 1:40', false);
-                if (playBtn) playBtn.classList.add('needs-tap');
+                setNotice('Mở trên YouTube', true);
+            } else if (waitingGesture) {
+                setNotice('Chạm để bật nhạc (1:40)', false);
             } else {
                 setNotice('', false);
-                if (playBtn) playBtn.classList.remove('needs-tap');
             }
         }
 
         function handleTogglePlay() {
             const ctrl = getController();
             if (!ctrl) return;
-            userRequestedOpenPlay = false;
-            if (playBtn) playBtn.classList.remove('needs-tap');
             if (typeof ctrl.toggle === 'function') ctrl.toggle();
             else if (latestState.state === 'playing' && typeof ctrl.pause === 'function') ctrl.pause();
             else if (typeof ctrl.play === 'function') ctrl.play();
         }
 
         if (playBtn) playBtn.addEventListener('click', handleTogglePlay);
+        if (cassetteWindow) {
+            cassetteWindow.addEventListener('click', handleTogglePlay);
+            cassetteWindow.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    handleTogglePlay();
+                }
+            });
+        }
+
         if (headerSoundBtn) {
             headerSoundBtn.addEventListener('click', () => {
                 const ctrl = getController();
@@ -618,8 +579,6 @@
             replay140Btn.addEventListener('click', () => {
                 const ctrl = getController();
                 if (!ctrl) return;
-                userRequestedOpenPlay = false;
-                if (playBtn) playBtn.classList.remove('needs-tap');
                 if (typeof ctrl.replayFromHighlight === 'function') ctrl.replayFromHighlight();
                 else if (typeof ctrl.play === 'function') ctrl.play();
             });
@@ -664,28 +623,17 @@
             if (!c) return;
             const current = typeof c.getState === 'function' ? c.getState() : latestState;
             if (current && current.state === 'playing') return;
-
-            userRequestedOpenPlay = true;
             if (typeof c.play === 'function') c.play();
-
-            if (autoplayNudgeTimer) clearTimeout(autoplayNudgeTimer);
-            autoplayNudgeTimer = setTimeout(() => {
-                const nowState = typeof c.getState === 'function' ? c.getState() : latestState;
-                if (nowState && nowState.state !== 'playing' && nowState.state !== 'loading') {
-                    renderState(nowState);
-                }
-            }, 2200);
         };
     }
 
     /* ======================================================================
-       7. NAVIGATION, MOBILE DRAWER, HERO CTA & BLUR-TO-CRISP SCROLL REVEAL
+       7. NAVIGATION, GSAP SCROLLTRIGGER & BLUR-TO-CRISP REVEAL
        ====================================================================== */
-    function initNavigationAndStoryReveal() {
+    function initNavigationAndMotion() {
         const siteHeader = document.getElementById('site-header');
         const startBtn = document.getElementById('start-journey-btn');
         const heroPortal = document.getElementById('hero-portal');
-        const heroPortalCard = document.getElementById('hero-portal-card');
         const storySection = document.getElementById('story-section');
         const letterSection = document.getElementById('letter-section');
         const gallerySection = document.getElementById('gallery-section');
@@ -700,17 +648,19 @@
         const blurBeats = Array.from(document.querySelectorAll('.blur-beat'));
         const revealLines = Array.from(document.querySelectorAll('.reveal-line'));
 
-        attachTilt(heroPortal, heroPortalCard, 9);
-
         function revealAllStoryText() {
             blurBeats.forEach((el) => el.classList.add('is-crisp'));
             revealLines.forEach((el) => el.classList.add('shown'));
         }
 
-        // Scroll header glass + scroll spy
         function onScroll() {
             if (siteHeader) {
                 siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+            }
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+            if (window.Valentime3D && typeof window.Valentime3D.setScrollProgress === 'function') {
+                window.Valentime3D.setScrollProgress(progress);
             }
         }
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -747,16 +697,15 @@
             }
         });
 
-        // Start Journey CTA & Hero Baroque Mirror Click -> Play 1:40 + Scroll to Story
         function launchJourney(originEl) {
-            // Synchronous user-gesture music trigger!
             musicBridge.triggerOnOpen();
-
+            if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
+                window.Valentime3D.pulseHeart('hero');
+            }
             if (originEl) {
                 const rect = originEl.getBoundingClientRect();
-                spawnSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+                spawnSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
             }
-
             if (storySection) {
                 storySection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
             }
@@ -765,12 +714,14 @@
             }, 220);
         }
 
-        if (startBtn) {
-            startBtn.addEventListener('click', () => launchJourney(startBtn));
-        }
-
+        if (startBtn) startBtn.addEventListener('click', () => launchJourney(startBtn));
         if (heroPortal) {
-            heroPortal.addEventListener('click', () => launchJourney(heroPortal));
+            heroPortal.addEventListener('click', () => {
+                musicBridge.triggerOnOpen();
+                if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
+                    window.Valentime3D.pulseHeart('hero');
+                }
+            });
             heroPortal.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
@@ -802,10 +753,37 @@
             });
         }
 
-        // Scroll-triggered Blur-to-Crisp & Letter Reveal
-        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+        // Motion choreography: GSAP + ScrollTrigger when available, IntersectionObserver fallback
+        if (prefersReducedMotion()) {
             revealAllStoryText();
-        } else {
+        } else if (window.gsap && window.ScrollTrigger) {
+            window.gsap.registerPlugin(window.ScrollTrigger);
+
+            blurBeats.forEach((beat) => {
+                window.ScrollTrigger.create({
+                    trigger: beat,
+                    start: 'top 86%',
+                    once: true,
+                    onEnter: () => beat.classList.add('is-crisp')
+                });
+            });
+
+            if (letterSection) {
+                window.ScrollTrigger.create({
+                    trigger: letterSection,
+                    start: 'top 84%',
+                    once: true,
+                    onEnter: () => {
+                        revealLines.forEach((el, idx) => {
+                            setTimeout(() => el.classList.add('shown'), 70 + idx * 120);
+                        });
+                    }
+                });
+                letterSection.addEventListener('click', () => {
+                    revealLines.forEach((el) => el.classList.add('shown'));
+                });
+            }
+        } else if ('IntersectionObserver' in window) {
             const beatObserver = new IntersectionObserver(
                 (entries) => {
                     entries.forEach((entry) => {
@@ -826,7 +804,7 @@
                         if (entry.isIntersecting && !letterRevealed) {
                             letterRevealed = true;
                             revealLines.forEach((el, idx) => {
-                                setTimeout(() => el.classList.add('shown'), 80 + idx * 140);
+                                setTimeout(() => el.classList.add('shown'), 80 + idx * 130);
                             });
                             letterObserver.disconnect();
                         }
@@ -834,14 +812,14 @@
                 },
                 { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
             );
-            if (letterSection) letterObserver.observe(letterSection);
-
-            // Instant reveal safeguard on tap inside letter
             if (letterSection) {
+                letterObserver.observe(letterSection);
                 letterSection.addEventListener('click', () => {
                     revealLines.forEach((el) => el.classList.add('shown'));
                 });
             }
+        } else {
+            revealAllStoryText();
         }
 
         // Active Nav Scroll Spy
@@ -864,21 +842,16 @@
     }
 
     /* ======================================================================
-       8. HEART KEEPSAKE STUDIO (6 TINTS) & 19-HEART MILESTONE CELEBRATION
+       8. 3D HEART KEEPSAKE STUDIO (6 PBR FINISHES) & "THẢ TIM CHO HÓI 💛"
        ====================================================================== */
     function initHeartStudioAndLove() {
         const keepsakeStage = document.getElementById('keepsake-stage');
-        const keepsakePortal = document.getElementById('keepsake-portal');
-        const keepsakeInner = document.getElementById('keepsake-portal-inner');
-        const keepsakeHeart = document.getElementById('keepsake-heart-svg');
         const swatchGroup = document.getElementById('tint-swatches');
         const loveBtn = document.getElementById('love-btn');
         const heartCounter = document.getElementById('heart-counter');
         const milestoneToast = document.getElementById('milestone-toast');
 
-        attachTilt(keepsakePortal, keepsakeInner, 11);
-
-        // Heart Finish Customizer
+        // Live 3D PBR Material Switcher
         if (swatchGroup && keepsakeStage) {
             const buttons = Array.from(swatchGroup.querySelectorAll('[data-tint]'));
             buttons.forEach((btn) => {
@@ -893,16 +866,15 @@
                     keepsakeStage.style.setProperty('--heart-vein', cfg.vein);
                     keepsakeStage.style.setProperty('--heart-aura', cfg.aura);
 
+                    if (window.Valentime3D && typeof window.Valentime3D.setMaterial === 'function') {
+                        window.Valentime3D.setMaterial(key);
+                    }
+
                     buttons.forEach((b) => {
                         const active = b === btn;
                         b.classList.toggle('is-active', active);
                         b.setAttribute('aria-pressed', active ? 'true' : 'false');
                     });
-
-                    if (keepsakeHeart) {
-                        keepsakeHeart.classList.add('is-beating');
-                        setTimeout(() => keepsakeHeart.classList.remove('is-beating'), 260);
-                    }
                 });
             });
         }
@@ -982,6 +954,10 @@
                 }, 5400);
             }
 
+            if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
+                window.Valentime3D.pulseHeart('both');
+            }
+
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             spawnHeartFireworks(vw * 0.25, vh * 0.36, 14);
@@ -1002,9 +978,9 @@
         loveBtn.addEventListener('click', () => {
             loveCount += 1;
 
-            if (keepsakeHeart) {
-                keepsakeHeart.classList.add('is-beating');
-                setTimeout(() => keepsakeHeart.classList.remove('is-beating'), 260);
+            // Trigger juicy Blender 3D Heartbeat squash-and-stretch + 3D sparkle burst!
+            if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
+                window.Valentime3D.pulseHeart('both');
             }
 
             const rect = loveBtn.getBoundingClientRect();
@@ -1026,7 +1002,7 @@
     }
 
     /* ======================================================================
-       9. GALLERY INITIALIZATION (WIRED TO window.LetterGallery)
+       9. CHRONOLOGICAL TIMELINE GALLERY INITIALIZATION (window.LetterGallery)
        ====================================================================== */
     function initGallery() {
         if (!window.LetterGallery || typeof window.LetterGallery.init !== 'function') return;
@@ -1046,13 +1022,13 @@
     function init() {
         syncPhotoTotalLabels();
         initPreloader();
-        initVelvetPetalCanvas();
+        init3DOrchestration();
         initCursorGlowButtons();
         renderCameoRail();
         initTapSparkles();
-        initMusicWidget();
+        initCassetteMusicDeck();
         initGallery();
-        initNavigationAndStoryReveal();
+        initNavigationAndMotion();
         initHeartStudioAndLove();
     }
 

@@ -5,6 +5,17 @@
  * YouTube ID: QxXYWMIQAcQ
  * Highlight start: 1:40 (100 seconds)
  *
+ * Autoplay + First-Interaction Unlock:
+ *   - Automatically attempts playback from 1:40 (100s) with smooth 1.8s fade-in
+ *     as soon as the page initializes.
+ *   - If the browser blocks unmuted autoplay (Safari / iOS 15 Pro Max / strict Chrome),
+ *     gracefully sets `autoplayBlocked: true` and `waitingForGesture: true` (no ugly error)
+ *     and attaches capture-phase unlock listeners on `window` for
+ *     ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'] so the very first user
+ *     interaction anywhere on the page starts playback from 1:40 immediately.
+ *   - Respects explicit `pause()`: once paused by the user, later clicks/scrolls never
+ *     re-trigger autoplay.
+ *
  * 3-Tier Seamless Playback Engine:
  *   1. PRIMARY   — Local project audio (.m4a) via HTML5 <audio> (instant seek to 1:40,
  *                  smooth 1.8s fade-in, clean loop back to 1:40, zero embed blocks)
@@ -44,6 +55,9 @@
   var YT_INIT_TIMEOUT_MS = 10000;
   var YT_PLAY_WATCHDOG_MS = 6500;
   var AUTOPLAY_CHECK_MS = 2200;
+  var UNLOCK_TOGGLE_GUARD_MS = 450;
+
+  var GESTURE_EVENTS = ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'];
 
   var YT_ERROR_LABELS = {
     2: 'youtube-invalid-param (2)',
@@ -65,9 +79,10 @@
   var isMuted = false;
   var usingFallback = false;
   var autoplayBlocked = false;
+  var waitingForGesture = false;
   var errorReason = null;
 
-  // Internal lifecycle flags
+  // Internal lifecycle & autoplay unlock flags
   var initialized = false;
   var wantPlaying = false;
   var pendingPlay = false;
@@ -76,6 +91,11 @@
   var highlightSeekRetries = 0;
   var pendingFadeMs = 0;
   var lastTimeEmitAt = 0;
+  var userExplicitlyPaused = false;
+  var gestureListenersArmed = false;
+  var wheelUnlockDisallowed = false;
+  var lastGestureTriggerEvent = null;
+  var lastAutoUnlockAt = 0;
 
   // Tier 1: HTML5 <audio>
   var audioEl = null;
@@ -132,6 +152,7 @@
       isMuted: isMuted,
       usingFallback: usingFallback,
       autoplayBlocked: autoplayBlocked,
+      waitingForGesture: waitingForGesture,
       source: activeSource,
       trackTitle: TRACK_TITLE,
       artist: ARTIST,
@@ -221,6 +242,109 @@
       return ytPlayer.getPlayerState();
     } catch (e) {
       return -1;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * First-Interaction Autoplay Unlock (Safari / iOS 15 Pro Max / Chrome)
+   * -------------------------------------------------------------------------- */
+
+  function handleGestureUnlock(event) {
+    if (userExplicitlyPaused || !waitingForGesture || state === 'playing') {
+      disarmGestureUnlock();
+      return;
+    }
+
+    var evType = event && event.type ? event.type : 'unknown';
+    if (evType === 'wheel' && wheelUnlockDisallowed) {
+      return;
+    }
+
+    // Disarm immediately (will re-arm automatically if browser still rejects e.g. on wheel)
+    disarmGestureUnlock();
+    lastGestureTriggerEvent = evType;
+    lastAutoUnlockAt = Date.now();
+
+    triggerPlayback({ isGestureUnlock: true });
+  }
+
+  function armGestureUnlock() {
+    if (userExplicitlyPaused || gestureListenersArmed) return;
+    if (typeof global.addEventListener !== 'function') return;
+
+    gestureListenersArmed = true;
+    for (var i = 0; i < GESTURE_EVENTS.length; i++) {
+      var ev = GESTURE_EVENTS[i];
+      if (ev === 'wheel' && wheelUnlockDisallowed) continue;
+      try {
+        global.addEventListener(ev, handleGestureUnlock, { capture: true, passive: true });
+      } catch (e) {
+        try {
+          global.addEventListener(ev, handleGestureUnlock, true);
+        } catch (err) {}
+      }
+    }
+  }
+
+  function disarmGestureUnlock() {
+    if (!gestureListenersArmed) return;
+    gestureListenersArmed = false;
+    if (typeof global.removeEventListener !== 'function') return;
+
+    for (var i = 0; i < GESTURE_EVENTS.length; i++) {
+      var ev = GESTURE_EVENTS[i];
+      try {
+        global.removeEventListener(ev, handleGestureUnlock, { capture: true });
+      } catch (e) {
+        try {
+          global.removeEventListener(ev, handleGestureUnlock, true);
+        } catch (err) {}
+      }
+    }
+  }
+
+  function handleAutoplayBlocked() {
+    clearFade();
+    clearAudioWatchdog();
+    clearAutoplayCheck();
+
+    // If a wheel scroll wasn't accepted as user activation by the browser, stop retrying on wheel
+    // while keeping pointerdown/touchstart/click/keydown armed.
+    if (lastGestureTriggerEvent === 'wheel') {
+      wheelUnlockDisallowed = true;
+    }
+    lastGestureTriggerEvent = null;
+
+    wantPlaying = false;
+    pendingPlay = false;
+    pendingFadeMs = 0;
+
+    if (userExplicitlyPaused) {
+      autoplayBlocked = false;
+      waitingForGesture = false;
+      state = 'paused';
+      emitState();
+      return;
+    }
+
+    autoplayBlocked = true;
+    waitingForGesture = true;
+    // Keep errorReason clean so UI shows a gentle prompt rather than an error banner
+    if (errorReason === 'autoplay-blocked') {
+      errorReason = null;
+    }
+    state = 'paused';
+    armGestureUnlock();
+    emitState();
+  }
+
+  function markPlaybackUnlocked() {
+    disarmGestureUnlock();
+    autoplayBlocked = false;
+    waitingForGesture = false;
+    lastGestureTriggerEvent = null;
+    if (errorReason === 'autoplay-blocked') {
+      errorReason = null;
     }
   }
 
@@ -420,10 +544,7 @@
     hasStartedHighlight = true;
     needsSeekToHighlight = false;
     highlightSeekRetries = 0;
-    autoplayBlocked = false;
-    if (errorReason === 'autoplay-blocked') {
-      errorReason = null;
-    }
+    markPlaybackUnlocked();
 
     if (isFinite(audioEl.duration) && audioEl.duration > 0) {
       duration = audioEl.duration;
@@ -485,7 +606,7 @@
         } catch (e) {}
       }
 
-      if (!wantPlaying && state !== 'playing') {
+      if (!wantPlaying && state !== 'playing' && !waitingForGesture) {
         state = 'ready';
       }
       emitState();
@@ -571,7 +692,6 @@
       clearAudioWatchdog();
       currentTime = audioEl.currentTime;
       if (wantPlaying && !hasStartedHighlight) {
-        // Ignore transient pause during seek
         return;
       }
       wantPlaying = false;
@@ -601,11 +721,7 @@
           if (loopPromise && typeof loopPromise.catch === 'function') {
             loopPromise.catch(function (err) {
               if (err && err.name === 'NotAllowedError') {
-                wantPlaying = false;
-                autoplayBlocked = true;
-                errorReason = 'autoplay-blocked';
-                state = 'paused';
-                emitState();
+                handleAutoplayBlocked();
               }
             });
           }
@@ -639,6 +755,7 @@
     clearAudioWatchdog();
     wantPlaying = true;
     autoplayBlocked = false;
+    waitingForGesture = false;
     if (errorReason === 'autoplay-blocked') {
       errorReason = null;
     }
@@ -685,13 +802,7 @@
           clearAudioWatchdog();
 
           if (err && err.name === 'NotAllowedError') {
-            clearFade();
-            wantPlaying = false;
-            pendingFadeMs = 0;
-            autoplayBlocked = true;
-            errorReason = 'autoplay-blocked';
-            state = 'paused';
-            emitState();
+            handleAutoplayBlocked();
             return;
           }
 
@@ -703,6 +814,10 @@
         });
       }
     } catch (e) {
+      if (e && e.name === 'NotAllowedError') {
+        handleAutoplayBlocked();
+        return;
+      }
       failLocalAudio('local-audio-play-exception');
     }
   }
@@ -719,8 +834,6 @@
       host = global.document.createElement('div');
       host.id = 'yt-player-host';
       host.setAttribute('aria-hidden', 'true');
-      // Offscreen top-left fixed container with real dimensions so browsers allow playback
-      // without ever expanding document scrollWidth/scrollHeight
       host.style.position = 'fixed';
       host.style.left = '-240px';
       host.style.top = '-240px';
@@ -762,7 +875,6 @@
       start: START_SECONDS
     };
 
-    // Only include origin on http/https to avoid postMessage errors on file://
     if (isHttpOrigin()) {
       playerVars.origin = global.location.origin;
     }
@@ -910,16 +1022,12 @@
     if (code === YTState.PLAYING) {
       clearAutoplayCheck();
       clearPlayWatchdog();
-      autoplayBlocked = false;
-      if (errorReason === 'autoplay-blocked') {
-        errorReason = null;
-      }
+      markPlaybackUnlocked();
 
       var t = safeYtCurrentTime();
       var d = safeYtDuration();
       if (d > 0) duration = d;
 
-      // Enforce 1:40 (100s) highlight start
       if (!hasStartedHighlight && t < START_SECONDS - 2 && highlightSeekRetries < 3) {
         highlightSeekRetries += 1;
         try {
@@ -1019,13 +1127,7 @@
         return;
       }
 
-      clearFade();
-      wantPlaying = false;
-      pendingFadeMs = 0;
-      autoplayBlocked = true;
-      errorReason = 'autoplay-blocked';
-      state = 'paused';
-      emitState();
+      handleAutoplayBlocked();
     }, delayMs || AUTOPLAY_CHECK_MS);
   }
 
@@ -1035,6 +1137,7 @@
     clearFade();
     wantPlaying = true;
     autoplayBlocked = false;
+    waitingForGesture = false;
     if (errorReason === 'autoplay-blocked') {
       errorReason = null;
     }
@@ -1081,7 +1184,6 @@
     var startedAtCtxTime = 0;
     var elapsedOffset = 0;
 
-    // 60 BPM => eighth note = 0.5s, 64 steps = 32s romantic loop
     var STEP_DURATION = 0.5;
     var TOTAL_STEPS = 64;
 
@@ -1205,7 +1307,10 @@
         var audioCtx = ensureContext();
         if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
           try {
-            audioCtx.resume();
+            var res = audioCtx.resume();
+            if (res && typeof res.catch === 'function') {
+              res.catch(function () {});
+            }
           } catch (e) {}
         }
 
@@ -1341,17 +1446,14 @@
     }
 
     wantPlaying = true;
-    autoplayBlocked = false;
+    markPlaybackUnlocked();
     if (fromStart) {
       currentTime = START_SECONDS;
     }
     state = 'playing';
 
     fallbackEngine.play(fromStart, fadeMs, function onAudioBlocked() {
-      wantPlaying = false;
-      autoplayBlocked = true;
-      state = 'paused';
-      emitState();
+      handleAutoplayBlocked();
     });
 
     startProgressTicker();
@@ -1359,20 +1461,18 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Public API
+   * Internal Play Dispatcher & Public API
    * -------------------------------------------------------------------------- */
 
-  function init() {
-    if (initialized) return;
-    if (!global.document || !global.document.body) return;
-
-    initialized = true;
-    initLocalAudio();
-  }
-
-  function play() {
+  function triggerPlayback(options) {
+    var opts = options || {};
     if (!initialized) {
       init();
+    }
+
+    if (!opts.isAutoplay && !opts.isGestureUnlock) {
+      userExplicitlyPaused = false;
+      disarmGestureUnlock();
     }
 
     // Already playing smoothly — keep playing without jarring restart
@@ -1413,6 +1513,7 @@
     pendingPlay = true;
     pendingFadeMs = FADE_IN_MS;
     autoplayBlocked = false;
+    waitingForGesture = false;
     if (state !== 'loading') {
       state = 'loading';
       emitState();
@@ -1426,7 +1527,30 @@
     }, YT_PLAY_WATCHDOG_MS);
   }
 
+  function init() {
+    if (initialized) return;
+    if (!global.document || !global.document.body) return;
+
+    initialized = true;
+    initLocalAudio();
+
+    // Autoplay immediately from 1:40 (100s) on page open
+    if (!userExplicitlyPaused) {
+      triggerPlayback({ isAutoplay: true });
+    }
+  }
+
+  function play() {
+    triggerPlayback({ isAutoplay: false, isGestureUnlock: false });
+  }
+
   function pause() {
+    userExplicitlyPaused = true;
+    disarmGestureUnlock();
+    autoplayBlocked = false;
+    waitingForGesture = false;
+    lastGestureTriggerEvent = null;
+
     clearFade();
     clearProgressTicker();
     clearAudioWatchdog();
@@ -1474,6 +1598,17 @@
   }
 
   function toggle() {
+    // Guard against same-tap double-toggle: if capture-phase pointerdown/touchstart just
+    // auto-unlocked playback moments ago on this very tap, keep playing instead of pausing.
+    if (
+      lastAutoUnlockAt > 0 &&
+      Date.now() - lastAutoUnlockAt < UNLOCK_TOGGLE_GUARD_MS &&
+      (state === 'playing' || (state === 'loading' && wantPlaying))
+    ) {
+      lastAutoUnlockAt = 0;
+      return;
+    }
+
     if (state === 'playing' || (state === 'loading' && (wantPlaying || pendingPlay))) {
       pause();
     } else {
@@ -1485,6 +1620,9 @@
     if (!initialized) {
       init();
     }
+
+    userExplicitlyPaused = false;
+    disarmGestureUnlock();
 
     if (activeSource === 'audio' && audioEl) {
       startLocalAudioPlayback(true, FADE_IN_MS);
@@ -1508,6 +1646,7 @@
     pendingFadeMs = FADE_IN_MS;
     currentTime = START_SECONDS;
     autoplayBlocked = false;
+    waitingForGesture = false;
     state = 'loading';
     emitState();
 
@@ -1697,7 +1836,7 @@
 
   global.LetterMusic = LetterMusic;
 
-  // Auto-initialize once DOM body is ready
+  // Auto-initialize once DOM body is ready (immediately attempts autoplay from 1:40)
   if (global.document) {
     if (global.document.readyState === 'loading') {
       global.document.addEventListener('DOMContentLoaded', init, { once: true });

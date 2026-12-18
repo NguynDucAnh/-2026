@@ -1,19 +1,20 @@
 /**
- * gallery.js — 19/12 Anniversary Memory Book Gallery & Cinema Lightbox
+ * gallery.js — 19/12 Anniversary True Chronological Timeline Gallery & Cinema Lightbox
  * Exposes window.LetterGallery
  * Depends on window.LETTER_PHOTOS (from ./photos.js)
+ * Zero photo numbering (#01..#52 removed across cards, cameos, filmstrip, lightbox)
  */
 (function (global) {
   'use strict';
 
   var SLIDESHOW_MS = 4200;
-  var TILT_PATTERN = [-2.4, 1.8, -1.3, 2.2, -1.9, 1.4, -2.6, 1.7, -1.1, 2.1, -1.6, 1.2];
+  var TILT_PATTERN = [-2.2, 1.7, -1.2, 2.0, -1.8, 1.3, -2.4, 1.6, -1.0, 1.9, -1.5, 1.1];
 
   var state = {
     initialized: false,
     photos: [],
-    view: 'masonry',
-    filter: 'all',
+    view: 'timeline',    // 'timeline' (default) | 'polaroid'
+    filter: 'all',       // 'all' | 'portrait' | 'landscape'
     lightboxOpen: false,
     activeIndex: 0,      // 0-based index in state.photos
     navIndices: [],      // 0-based indices currently navigable in lightbox
@@ -31,8 +32,9 @@
     slideshowBtn: null,
     lightbox: null,
     lbBackdropImg: null,
-    lbCounter: null,
+    lbChapter: null,
     lbDate: null,
+    lbCounter: null,
     lbSlideshowBtn: null,
     lbCloseBtn: null,
     lbStage: null,
@@ -64,10 +66,6 @@
     return input;
   }
 
-  function pad2(n) {
-    return n < 10 ? '0' + n : String(n);
-  }
-
   function getPhotos() {
     if (Array.isArray(global.LETTER_PHOTOS)) {
       return global.LETTER_PHOTOS;
@@ -88,54 +86,81 @@
     return photos.slice(0, 8);
   }
 
+  function normalizeView(mode) {
+    if (mode === 'polaroid') return 'polaroid';
+    // Treat 'timeline', 'masonry', or any fallback as 'timeline' (strict chronological left-to-right)
+    return 'timeline';
+  }
+
   function injectBaseStyles() {
     if (document.getElementById('lg-base-styles')) return;
     var style = document.createElement('style');
     style.id = 'lg-base-styles';
     style.textContent = [
-      '.lg-card[hidden], .lg-card.is-hidden { display: none !important; }',
-      '.lg-media { position: relative; display: block; overflow: hidden; background: rgba(255, 244, 232, 0.05); }',
+      '.lg-card[hidden], .lg-card.is-hidden, .lg-chapter[hidden], .lg-chapter.is-hidden { display: none !important; }',
+      '.lg-timeline { position: relative; display: flex; flex-direction: column; gap: 38px; padding-left: 26px; }',
+      '.lg-timeline::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 1px; background: linear-gradient(180deg, rgba(194,169,167,0), rgba(194,169,167,0.85) 6%, rgba(194,169,167,0.85) 94%, rgba(194,169,167,0)); }',
+      '.lg-chapter { position: relative; display: flex; flex-direction: column; gap: 16px; }',
+      '.lg-chapter-head { position: relative; display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(194,169,167,0.45); }',
+      '.lg-chapter-dot { position: absolute; left: -24px; width: 11px; height: 11px; transform: rotate(45deg); border: 1px solid #c2a9a7; background: #f3ece9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }',
+      '.lg-chapter-dot::after { content: ""; width: 4px; height: 4px; background: #da0000; display: block; }',
+      '.lg-chapter-info { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }',
+      '.lg-chapter-title { margin: 0; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }',
+      '.lg-chapter-meta { font-size: 0.85rem; opacity: 0.72; letter-spacing: 0.04em; }',
+      '.lg-chapter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: start; }',
+      '.lg-card { margin: 0; }',
+      '.lg-card-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; color: inherit; }',
+      '.lg-media { position: relative; display: block; overflow: hidden; background: rgba(194, 169, 167, 0.14); }',
       '.lg-img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.025); transition: opacity 0.48s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }',
       '.lg-img.is-loaded { opacity: 1; transform: scale(1); }',
+      '.lg-caption { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 4px 2px; font-size: 0.8rem; opacity: 0.78; }',
       '.lg-lightbox { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0.3s ease; color: #faf4ec; font-family: inherit; }',
       '.lg-lightbox.is-open { opacity: 1; visibility: visible; pointer-events: auto; }',
       '.lg-backdrop { position: absolute; inset: 0; background: #0e0a0d; overflow: hidden; }',
       '.lg-backdrop-img { position: absolute; inset: -32px; background-size: cover; background-position: center; filter: blur(36px) saturate(1.15) brightness(0.32); transform: scale(1.08); transition: background-image 0.35s ease; }',
       '.lg-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(16, 11, 14, 0.35) 0%, rgba(10, 7, 9, 0.84) 100%); }',
       '.lg-topbar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: linear-gradient(180deg, rgba(12, 8, 11, 0.78), rgba(12, 8, 11, 0)); }',
-      '.lg-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }',
-      '.lg-counter { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0.08em; color: #e8c47c; font-size: 0.92rem; }',
-      '.lg-meta-date { font-size: 0.85rem; color: rgba(250, 244, 236, 0.78); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 196, 124, 0.28); background: rgba(255, 248, 238, 0.06); }',
+      '.lg-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }',
+      '.lg-chapter-label { font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #f4c88e; font-size: 0.92rem; }',
+      '.lg-meta-date { font-size: 0.84rem; color: rgba(250, 244, 236, 0.86); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(244, 200, 142, 0.32); background: rgba(255, 248, 238, 0.07); }',
+      '.lg-counter { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: rgba(250, 244, 236, 0.62); letter-spacing: 0.06em; }',
       '.lg-actions { display: flex; align-items: center; gap: 8px; }',
-      '.lg-btn { appearance: none; border: 1px solid rgba(232, 196, 124, 0.32); background: rgba(24, 18, 22, 0.72); color: #faf4ec; border-radius: 999px; padding: 8px 14px; font-size: 0.84rem; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(12px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
-      '.lg-btn:hover { background: rgba(232, 196, 124, 0.18); border-color: rgba(232, 196, 124, 0.65); }',
-      '.lg-btn:focus-visible, .lg-nav:focus-visible, .lg-thumb-btn:focus-visible { outline: 2px solid #e8c47c; outline-offset: 2px; }',
-      '.lg-lightbox.is-slideshow .lg-slideshow-toggle { background: rgba(232, 196, 124, 0.24); border-color: #e8c47c; color: #fff5df; }',
+      '.lg-btn { appearance: none; border: 1px solid rgba(244, 200, 142, 0.34); background: rgba(24, 18, 22, 0.72); color: #faf4ec; border-radius: 999px; padding: 8px 14px; font-size: 0.84rem; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(12px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
+      '.lg-btn:hover { background: rgba(244, 200, 142, 0.18); border-color: rgba(244, 200, 142, 0.65); }',
+      '.lg-btn:focus-visible, .lg-nav:focus-visible, .lg-thumb-btn:focus-visible { outline: 2px solid #f4c88e; outline-offset: 2px; }',
+      '.lg-lightbox.is-slideshow .lg-slideshow-toggle { background: rgba(218, 0, 0, 0.28); border-color: #f4c88e; color: #fff5df; }',
       '.lg-close { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 1.1rem; }',
       '.lg-stage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 64px; touch-action: pan-y; user-select: none; }',
       '.lg-frame { position: relative; max-width: 100%; max-height: 100%; display: flex; align-items: center; justify-content: center; }',
       '.lg-full-img { display: block; max-width: min(92vw, 1240px); max-height: calc(100vh - 178px); width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 244, 232, 0.12); opacity: 0; transform: scale(0.985); transition: opacity 0.28s ease, transform 0.32s ease; }',
       '.lg-full-img.is-ready { opacity: 1; transform: scale(1); }',
-      '.lg-spinner { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(232, 196, 124, 0.22); border-top-color: #e8c47c; opacity: 0; pointer-events: none; animation: lg-spin 0.8s linear infinite; transition: opacity 0.2s ease; }',
+      '.lg-spinner { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(244, 200, 142, 0.22); border-top-color: #f4c88e; opacity: 0; pointer-events: none; animation: lg-spin 0.8s linear infinite; transition: opacity 0.2s ease; }',
       '.lg-spinner.is-visible { opacity: 1; }',
       '@keyframes lg-spin { to { transform: rotate(360deg); } }',
-      '.lg-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(232, 196, 124, 0.34); background: rgba(20, 15, 19, 0.66); color: #faf4ec; font-size: 1.35rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; backdrop-filter: blur(10px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
-      '.lg-nav:hover { background: rgba(232, 196, 124, 0.22); border-color: #e8c47c; transform: translateY(-50%) scale(1.06); }',
+      '.lg-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(244, 200, 142, 0.34); background: rgba(20, 15, 19, 0.66); color: #faf4ec; font-size: 1.35rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; backdrop-filter: blur(10px); transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease; }',
+      '.lg-nav:hover { background: rgba(244, 200, 142, 0.22); border-color: #f4c88e; transform: translateY(-50%) scale(1.06); }',
       '.lg-prev { left: 16px; }',
       '.lg-next { right: 16px; }',
       '.lg-bottombar { position: relative; z-index: 3; padding: 8px 16px 14px; background: linear-gradient(0deg, rgba(12, 8, 11, 0.84), rgba(12, 8, 11, 0)); display: flex; flex-direction: column; gap: 10px; }',
       '.lg-progress-track { width: 100%; max-width: 520px; height: 3px; margin: 0 auto; border-radius: 999px; background: rgba(255, 244, 232, 0.16); overflow: hidden; opacity: 0; transition: opacity 0.25s ease; }',
       '.lg-lightbox.is-slideshow .lg-progress-track { opacity: 1; }',
-      '.lg-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #e39aa8, #e8c47c); border-radius: 999px; }',
+      '.lg-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #da0000, #f4c88e); border-radius: 999px; }',
       '.lg-progress-bar.is-running { animation: lg-progress ' + SLIDESHOW_MS + 'ms linear forwards; }',
       '@keyframes lg-progress { from { width: 0%; } to { width: 100%; } }',
-      '.lg-thumbstrip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 4px; scrollbar-width: thin; scrollbar-color: rgba(232, 196, 124, 0.35) transparent; }',
+      '.lg-thumbstrip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 4px; scrollbar-width: thin; scrollbar-color: rgba(244, 200, 142, 0.35) transparent; }',
       '.lg-thumb-btn { flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border-radius: 6px; overflow: hidden; border: 2px solid transparent; background: rgba(255, 255, 255, 0.06); cursor: pointer; opacity: 0.56; transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }',
       '.lg-thumb-btn:hover { opacity: 0.9; }',
-      '.lg-thumb-btn.is-active { opacity: 1; border-color: #e8c47c; transform: translateY(-2px); }',
+      '.lg-thumb-btn.is-active { opacity: 1; border-color: #f4c88e; transform: translateY(-2px); }',
       '.lg-thumb-btn img { display: block; width: 100%; height: 100%; object-fit: cover; }',
       'body.lg-lightbox-open { overflow: hidden; }',
-      '@media (max-width: 680px) {',
+      '@media (max-width: 1180px) {',
+      '  .lg-chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }',
+      '}',
+      '@media (max-width: 760px) {',
+      '  .lg-timeline { padding-left: 18px; gap: 28px; }',
+      '  .lg-timeline::before { left: 5px; }',
+      '  .lg-chapter-dot { left: -17px; width: 9px; height: 9px; }',
+      '  .lg-chapter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }',
       '  .lg-stage { padding: 8px 12px; }',
       '  .lg-nav { width: 38px; height: 38px; font-size: 1.15rem; }',
       '  .lg-prev { left: 8px; }',
@@ -188,7 +213,7 @@
     els.count.dataset.shown = String(shownCount);
     els.count.dataset.total = String(total);
     if (state.filter === 'all') {
-      els.count.textContent = total + ' khoảnh khắc';
+      els.count.textContent = total + ' khoảnh khắc theo dòng thời gian';
     } else if (state.filter === 'portrait') {
       els.count.textContent = shownCount + ' / ' + total + ' ảnh dọc';
     } else if (state.filter === 'landscape') {
@@ -217,66 +242,121 @@
     }
   }
 
+  function groupPhotosByChapter(photos) {
+    var groups = [];
+    var map = Object.create(null);
+    for (var i = 0; i < photos.length; i++) {
+      var p = photos[i];
+      var key = p.chapterKey || 'undated';
+      var title = p.chapterTitle || 'Những khoảnh khắc không ngày';
+      if (!map[key]) {
+        map[key] = { key: key, title: title, items: [] };
+        groups.push(map[key]);
+      }
+      map[key].items.push({ photo: p, index: i });
+    }
+    return groups;
+  }
+
   function buildGrid() {
     if (!els.grid) return;
-    els.grid.classList.add('lg-grid');
+    els.grid.classList.add('lg-grid', 'lg-timeline');
     els.grid.innerHTML = '';
 
+    var groups = groupPhotosByChapter(state.photos);
     var frag = document.createDocumentFragment();
-    for (var i = 0; i < state.photos.length; i++) {
-      var p = state.photos[i];
-      var tw = p.thumbWidth || p.width || 640;
-      var th = p.thumbHeight || p.height || 853;
-      var tilt = TILT_PATTERN[i % TILT_PATTERN.length];
-      var delay = Math.min((i % 12) * 35, 380);
 
-      var figure = document.createElement('figure');
-      figure.className = 'lg-card is-' + (p.orientation || 'portrait');
-      figure.dataset.index = String(i);
-      figure.dataset.id = String(p.id);
-      figure.dataset.orientation = p.orientation || 'portrait';
-      figure.style.setProperty('--card-tilt', tilt + 'deg');
-      figure.style.setProperty('--card-delay', delay + 'ms');
+    for (var g = 0; g < groups.length; g++) {
+      var group = groups[g];
 
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'lg-card-btn';
-      btn.setAttribute('aria-label', 'Xem ảnh #' + p.num + ' — ' + p.dateLabel);
+      var section = document.createElement('section');
+      section.className = 'lg-chapter';
+      section.dataset.chapter = group.key;
 
-      var media = document.createElement('span');
-      media.className = 'lg-media';
-      media.style.aspectRatio = tw + ' / ' + th;
+      var head = document.createElement('header');
+      head.className = 'lg-chapter-head';
 
-      var img = document.createElement('img');
-      img.className = 'lg-img';
-      img.src = p.thumb;
-      img.alt = 'Kỷ niệm 19/12 — Ảnh ' + p.num + ' (' + p.dateLabel + ')';
-      img.width = tw;
-      img.height = th;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      attachImageLoadState(img, figure, p.full);
+      var dot = document.createElement('span');
+      dot.className = 'lg-chapter-dot';
+      dot.setAttribute('aria-hidden', 'true');
 
-      media.appendChild(img);
+      var info = document.createElement('div');
+      info.className = 'lg-chapter-info';
 
-      var caption = document.createElement('figcaption');
-      caption.className = 'lg-caption';
+      var titleEl = document.createElement('h3');
+      titleEl.className = 'lg-chapter-title';
+      titleEl.textContent = group.title;
 
-      var numSpan = document.createElement('span');
-      numSpan.className = 'lg-num';
-      numSpan.textContent = '#' + p.num;
+      var metaEl = document.createElement('span');
+      metaEl.className = 'lg-chapter-meta';
+      metaEl.textContent = group.items.length + ' khoảnh khắc';
 
-      var dateSpan = document.createElement('span');
-      dateSpan.className = 'lg-date';
-      dateSpan.textContent = p.dateLabel || 'Kỷ niệm 2026';
+      info.appendChild(titleEl);
+      info.appendChild(metaEl);
+      head.appendChild(dot);
+      head.appendChild(info);
 
-      caption.appendChild(numSpan);
-      caption.appendChild(dateSpan);
+      var chapterGrid = document.createElement('div');
+      chapterGrid.className = 'lg-chapter-grid';
 
-      btn.appendChild(media);
-      btn.appendChild(caption);
-      figure.appendChild(btn);
-      frag.appendChild(figure);
+      for (var k = 0; k < group.items.length; k++) {
+        var entry = group.items[k];
+        var p = entry.photo;
+        var i = entry.index;
+        var tw = p.thumbWidth || p.width || 640;
+        var th = p.thumbHeight || p.height || 853;
+        var tilt = TILT_PATTERN[i % TILT_PATTERN.length];
+        var delay = Math.min((k % 8) * 40, 280);
+        var dateText = p.dateLabel || 'Kỷ niệm 2026';
+
+        var figure = document.createElement('figure');
+        figure.className = 'lg-card is-' + (p.orientation || 'portrait');
+        figure.dataset.index = String(i);
+        figure.dataset.id = String(p.id);
+        figure.dataset.chapter = group.key;
+        figure.dataset.orientation = p.orientation || 'portrait';
+        figure.style.setProperty('--card-tilt', tilt + 'deg');
+        figure.style.setProperty('--card-delay', delay + 'ms');
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lg-card-btn';
+        btn.setAttribute('aria-label', 'Xem ảnh kỷ niệm — ' + dateText);
+
+        var media = document.createElement('span');
+        media.className = 'lg-media';
+        media.style.aspectRatio = tw + ' / ' + th;
+
+        var img = document.createElement('img');
+        img.className = 'lg-img';
+        img.src = p.thumb;
+        img.alt = 'Kỷ niệm 19/12 — ' + dateText;
+        img.width = tw;
+        img.height = th;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        attachImageLoadState(img, figure, p.full);
+
+        media.appendChild(img);
+
+        var caption = document.createElement('figcaption');
+        caption.className = 'lg-caption';
+
+        var dateSpan = document.createElement('span');
+        dateSpan.className = 'lg-date';
+        dateSpan.textContent = dateText;
+
+        caption.appendChild(dateSpan);
+
+        btn.appendChild(media);
+        btn.appendChild(caption);
+        figure.appendChild(btn);
+        chapterGrid.appendChild(figure);
+      }
+
+      section.appendChild(head);
+      section.appendChild(chapterGrid);
+      frag.appendChild(section);
     }
 
     els.grid.appendChild(frag);
@@ -302,19 +382,21 @@
   }
 
   function setView(mode) {
-    var nextMode = mode === 'polaroid' ? 'polaroid' : 'masonry';
+    var nextMode = normalizeView(mode);
     state.view = nextMode;
 
     if (els.grid) {
       els.grid.dataset.view = nextMode;
-      els.grid.classList.toggle('is-masonry', nextMode === 'masonry');
+      els.grid.classList.toggle('is-timeline', nextMode === 'timeline');
+      els.grid.classList.toggle('is-masonry', nextMode === 'timeline');
       els.grid.classList.toggle('is-polaroid', nextMode === 'polaroid');
     }
 
     if (els.viewToggle) {
       var btns = els.viewToggle.querySelectorAll('[data-view]');
       for (var i = 0; i < btns.length; i++) {
-        var active = btns[i].getAttribute('data-view') === nextMode;
+        var btnMode = normalizeView(btns[i].getAttribute('data-view'));
+        var active = btnMode === nextMode;
         btns[i].classList.toggle('is-active', active);
         btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
       }
@@ -330,13 +412,27 @@
     var shown = 0;
     if (els.grid) {
       els.grid.dataset.filter = nextFilter;
-      var cards = els.grid.querySelectorAll('.lg-card');
-      for (var i = 0; i < cards.length; i++) {
-        var card = cards[i];
-        var match = nextFilter === 'all' || card.dataset.orientation === nextFilter;
-        card.hidden = !match;
-        card.classList.toggle('is-hidden', !match);
-        if (match) shown++;
+      var chapters = els.grid.querySelectorAll('.lg-chapter');
+      for (var c = 0; c < chapters.length; c++) {
+        var chapter = chapters[c];
+        var cards = chapter.querySelectorAll('.lg-card');
+        var chapterShown = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var match = nextFilter === 'all' || card.dataset.orientation === nextFilter;
+          card.hidden = !match;
+          card.classList.toggle('is-hidden', !match);
+          if (match) {
+            chapterShown++;
+            shown++;
+          }
+        }
+        chapter.hidden = chapterShown === 0;
+        chapter.classList.toggle('is-hidden', chapterShown === 0);
+        var meta = chapter.querySelector('.lg-chapter-meta');
+        if (meta) {
+          meta.textContent = chapterShown + ' khoảnh khắc';
+        }
       }
     } else {
       shown = getFilteredIndices().length;
@@ -373,8 +469,9 @@
       '<div class="lg-backdrop" data-lg-close="1"><div class="lg-backdrop-img"></div></div>',
       '<header class="lg-topbar">',
       '  <div class="lg-meta">',
-      '    <span class="lg-counter">01 / ' + pad2(state.photos.length) + '</span>',
+      '    <span class="lg-chapter-label"></span>',
       '    <span class="lg-meta-date"></span>',
+      '    <span class="lg-counter"></span>',
       '  </div>',
       '  <div class="lg-actions">',
       '    <button type="button" class="lg-btn lg-slideshow-toggle" aria-pressed="false" aria-label="Bật hoặc dừng trình chiếu kỷ niệm">',
@@ -400,8 +497,9 @@
 
     els.lightbox = root;
     els.lbBackdropImg = root.querySelector('.lg-backdrop-img');
-    els.lbCounter = root.querySelector('.lg-counter');
+    els.lbChapter = root.querySelector('.lg-chapter-label');
     els.lbDate = root.querySelector('.lg-meta-date');
+    els.lbCounter = root.querySelector('.lg-counter');
     els.lbSlideshowBtn = root.querySelector('.lg-slideshow-toggle');
     els.lbCloseBtn = root.querySelector('.lg-close');
     els.lbStage = root.querySelector('.lg-stage');
@@ -412,7 +510,6 @@
     els.lbProgressBar = root.querySelector('.lg-progress-bar');
     els.lbThumbstrip = root.querySelector('.lg-thumbstrip');
 
-    // Bind lightbox interactions
     root.addEventListener('click', function (e) {
       if (e.target === els.lbStage || e.target.closest('[data-lg-close="1"]') === e.target) {
         closeLightbox();
@@ -448,7 +545,6 @@
       }
     });
 
-    // Touch swipe left / right on stage
     els.lbStage.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) return;
       touchState.active = true;
@@ -485,7 +581,7 @@
       btn.type = 'button';
       btn.className = 'lg-thumb-btn';
       btn.dataset.navPos = String(i);
-      btn.setAttribute('aria-label', 'Ảnh #' + photo.num);
+      btn.setAttribute('aria-label', 'Xem ảnh ' + (photo.dateLabel || 'Kỷ niệm 2026'));
 
       var img = document.createElement('img');
       img.src = photo.thumb;
@@ -510,7 +606,6 @@
   function restartProgressBar() {
     if (!els.lbProgressBar) return;
     els.lbProgressBar.classList.remove('is-running');
-    // Force reflow to restart CSS keyframe cleanly
     void els.lbProgressBar.offsetWidth;
     if (state.isSlideshow && state.lightboxOpen) {
       els.lbProgressBar.classList.add('is-running');
@@ -524,19 +619,21 @@
     if (!photo) return;
 
     state.activeIndex = photoIndex;
+    var dateText = photo.dateLabel || 'Kỷ niệm 2026';
 
-    // Counter & metadata
-    if (els.lbCounter) {
-      els.lbCounter.textContent = pad2(state.navPos + 1) + ' / ' + pad2(state.navIndices.length);
+    if (els.lbChapter) {
+      els.lbChapter.textContent = photo.chapterTitle || 'Kỷ niệm 19/12';
     }
     if (els.lbDate) {
-      els.lbDate.textContent = '#' + photo.num + ' · ' + (photo.dateLabel || 'Kỷ niệm 2026');
+      els.lbDate.textContent = dateText;
+    }
+    if (els.lbCounter) {
+      els.lbCounter.textContent = (state.navPos + 1) + ' / ' + state.navIndices.length;
     }
     if (els.lbBackdropImg) {
       els.lbBackdropImg.style.backgroundImage = 'url("' + photo.thumb + '")';
     }
 
-    // Highlight active thumb in strip
     if (els.lbThumbstrip) {
       var thumbs = els.lbThumbstrip.querySelectorAll('.lg-thumb-btn');
       for (var i = 0; i < thumbs.length; i++) {
@@ -549,7 +646,6 @@
       }
     }
 
-    // Load full-resolution image smoothly
     if (els.lbImg) {
       var targetSrc = photo.full;
       els.lbImg.classList.remove('is-ready');
@@ -559,7 +655,7 @@
       loader.onload = function () {
         if (state.activeIndex !== photoIndex) return;
         els.lbImg.src = targetSrc;
-        els.lbImg.alt = 'Kỷ niệm 19/12 — Ảnh ' + photo.num + ' (' + photo.dateLabel + ')';
+        els.lbImg.alt = 'Kỷ niệm 19/12 — ' + dateText;
         els.lbImg.width = photo.width || 1200;
         els.lbImg.height = photo.height || 1600;
         if (els.lbSpinner) els.lbSpinner.classList.remove('is-visible');
@@ -572,14 +668,13 @@
       loader.onerror = function () {
         if (state.activeIndex !== photoIndex) return;
         els.lbImg.src = photo.thumb;
-        els.lbImg.alt = 'Kỷ niệm 19/12 — Ảnh ' + photo.num;
+        els.lbImg.alt = 'Kỷ niệm 19/12 — ' + dateText;
         if (els.lbSpinner) els.lbSpinner.classList.remove('is-visible');
         els.lbImg.classList.add('is-ready');
       };
       loader.src = targetSrc;
     }
 
-    // Preload neighbors for instant next/prev navigation
     var nextPos = (state.navPos + 1) % state.navIndices.length;
     var prevPos = (state.navPos - 1 + state.navIndices.length) % state.navIndices.length;
     preloadFull(state.navIndices[nextPos]);
@@ -762,6 +857,7 @@
       var p = heroes[i];
       var photoIndex = allPhotos.indexOf(p);
       if (photoIndex === -1) photoIndex = Math.max(0, (p.id || 1) - 1);
+      var dateText = p.dateLabel || 'Kỷ niệm 2026';
 
       var item = document.createElement('figure');
       item.className = 'lg-hero-frame lg-hero-frame--' + (i + 1) + ' is-' + (p.orientation || 'portrait');
@@ -769,7 +865,7 @@
 
       var img = document.createElement('img');
       img.src = p.thumb;
-      img.alt = 'Kỷ niệm 19/12 — #' + p.num;
+      img.alt = 'Kỷ niệm 19/12 — ' + dateText;
       img.width = p.thumbWidth || 640;
       img.height = p.thumbHeight || 853;
       img.decoding = 'async';
@@ -798,16 +894,17 @@
         var p = heroes[i];
         var photoIndex = allPhotos.indexOf(p);
         if (photoIndex === -1) photoIndex = Math.max(0, (p.id || 1) - 1);
+        var dateText = p.dateLabel || 'Kỷ niệm 2026';
 
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'lg-film-frame is-' + (p.orientation || 'portrait');
         btn.dataset.photoIndex = String(photoIndex);
-        btn.setAttribute('aria-label', 'Mở ảnh kỷ niệm #' + p.num);
+        btn.setAttribute('aria-label', 'Mở ảnh kỷ niệm — ' + dateText);
 
         var img = document.createElement('img');
         img.src = p.thumb;
-        img.alt = 'Kỷ niệm 19/12 — #' + p.num;
+        img.alt = 'Kỷ niệm 19/12 — ' + dateText;
         img.width = p.thumbWidth || 640;
         img.height = p.thumbHeight || 853;
         img.loading = 'lazy';
@@ -816,7 +913,7 @@
 
         var stamp = document.createElement('span');
         stamp.className = 'lg-film-stamp';
-        stamp.textContent = '#' + p.num;
+        stamp.textContent = dateText;
 
         btn.appendChild(img);
         btn.appendChild(stamp);
@@ -859,7 +956,7 @@
 
     buildGrid();
     updateFilterBadges();
-    setView(opts.initialView || state.view || 'masonry');
+    setView(opts.initialView || state.view || 'timeline');
     setFilter(opts.initialFilter || state.filter || 'all');
 
     if (els.grid && !els.grid.dataset.lgBound) {

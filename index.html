@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gửi Cá Dàng của ck — 19/12</title>
-    <meta name="description" content="Hành trình kỷ niệm 19/12, 52 khoảnh khắc và bức thư nhỏ gửi Cá Dàng của ck.">
+    <meta name="description" content="Hành trình kỷ niệm 19/12, 52 khoảnh khắc theo dòng thời gian và bức thư nhỏ gửi Cá Dàng của ck.">
     <meta name="theme-color" content="#F3ECE9">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F3ECE9' stroke='%23C2A9A7' stroke-width='2.5'/%3E%3Cpath d='M32 45.5s-14.5-8.9-14.5-18.8C17.5 21 21.8 17.5 26.4 17.5c3 0 4.9 1.6 5.6 3.5.7-1.9 2.6-3.5 5.6-3.5 4.6 0 8.9 3.5 8.9 9.2 0 9.9-14.5 18.8-14.5 18.8Z' fill='%23DA0000'/%3E%3C/svg%3E">
 
-    <!-- Google Fonts: Barlow Condensed (Noomo Editorial), Dancing Script (Crimson), Cormorant Garamond & Be Vietnam Pro -->
+    <!-- Google Fonts: Barlow Condensed, Dancing Script, Cormorant Garamond & Be Vietnam Pro -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400;500&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
 
-    <!-- Stylesheet chính (đường dẫn tương đối cho GitHub Pages /-2026/) -->
+    <!-- Stylesheet chính -->
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-    <!-- Màn mở màn Preloader Veil (#EAE0D9) với nét vẽ tim-mũi tên liền mạch -->
+    <!-- Màn mở màn Preloader Veil (#EAE0D9) -->
     <div id="preloader" class="preloader" aria-hidden="true">
         <svg class="preloader__svg" viewBox="0 0 160 104" xmlns="http://www.w3.org/2000/svg">
             <path class="preloader__path" d="M12 84 C 34 74, 52 60, 74 44 C 54 22, 62 6, 78 16 C 85 20, 88 28, 90 34 C 96 18, 114 10, 124 22 C 134 34, 118 58, 86 74 C 66 64, 54 52, 54 38 M 96 30 L 146 16 M 136 12 L 146 16 L 140 26"/>
@@ -33,7 +33,7 @@
     </div>
     <div class="alabaster-grain" aria-hidden="true"></div>
 
-    <!-- Canvas cánh hồng nhung đỏ (#DA0000) & bụi sáng ngọc trai -->
+    <!-- Canvas WebGL 3D cánh hoa hồng nhung bay (Three.js, fallback 2D nếu không có WebGL) -->
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
     <!-- Thông báo kỷ niệm 19 trái tim -->
@@ -66,7 +66,7 @@
                 </span>
             </a>
             <a href="#gallery-section" class="header-nav__link" data-nav-target="gallery-section">
-                <span>Album <span data-photo-total>52</span> ảnh</span>
+                <span>Timeline <span data-photo-total>52</span> ảnh</span>
                 <span class="header-nav__brush" aria-hidden="true">
                     <svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2 5.2 C 36 2.0, 86 6.2, 118 3.4" stroke="#DA0000" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
                 </span>
@@ -111,16 +111,16 @@
         <button id="menu-close-btn" type="button" class="mobile-drawer__close">Đóng ✕</button>
         <a href="#story-section" class="mobile-drawer__link" data-drawer-link>Câu chuyện</a>
         <a href="#letter-section" class="mobile-drawer__link" data-drawer-link>Lá thư 19/12</a>
-        <a href="#gallery-section" class="mobile-drawer__link" data-drawer-link>Album <span data-photo-total>52</span> ảnh</a>
-        <a href="#keepsake-section" class="mobile-drawer__link" data-drawer-link>Trái tim kỷ niệm</a>
+        <a href="#gallery-section" class="mobile-drawer__link" data-drawer-link>Timeline <span data-photo-total>52</span> ảnh</a>
+        <a href="#keepsake-section" class="mobile-drawer__link" data-drawer-link>Trái tim 3D</a>
         <button id="drawer-slideshow-btn" type="button" class="mobile-drawer__link">Trình chiếu ✨</button>
     </div>
 
     <!-- ======================================================================
-         NỘI DUNG KỂ CHUYỆN 5 HỒI (NOOMO VALENTIME FLOW)
+         NỘI DUNG KỂ CHUYỆN 5 HỒI (BLENDER 3D + NOOMO VALENTIME FLOW)
          ====================================================================== -->
     <main class="story-shell">
-        <!-- HỒI 0: CỔNG HERO BIỂU TƯỢNG — "1 9" [GƯƠNG BAROQUE + TRÁI TIM] "1 2" -->
+        <!-- HỒI 0: MONUMENTAL BLENDER 3D HERO PORTAL -->
         <section id="hero-stage" class="hero-stage" aria-label="Màn mở đầu kỷ niệm 19/12">
             <span class="hero-eyebrow">Kỷ Niệm Một Năm Yêu Thương • 19 / 12</span>
 
@@ -130,63 +130,22 @@
                     <span>1 9</span>
                 </div>
 
-                <!-- Khung gương bầu dục Baroque ngà-vàng & Trái tim điêu khắc ngọc trai -->
-                <div id="hero-portal" class="hero-portal-wrap" role="button" tabindex="0" aria-label="Chạm để bắt đầu hành trình 19/12 và phát nhạc từ 1:40">
+                <!-- Sân khấu 3D Three.js PBR: Trái tim điêu khắc + Vòng vàng Baroque + Ngọc trai bay -->
+                <div id="hero-portal" class="hero-portal-wrap" role="button" tabindex="0" aria-label="Chạm để bắt đầu hành trình 19/12">
                     <div id="hero-portal-card" class="hero-portal-card">
-                        <svg class="baroque-frame-svg" viewBox="0 0 280 364" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <defs>
-                                <radialGradient id="portalSkyGrad" cx="50%" cy="34%" r="72%">
-                                    <stop offset="0%" stop-color="#FFFFFF"/>
-                                    <stop offset="52%" stop-color="#E4EAF5"/>
-                                    <stop offset="100%" stop-color="#ECDCE1"/>
-                                </radialGradient>
-                                <linearGradient id="baroqueGoldGrad" x1="20" y1="20" x2="260" y2="344" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FAF3E8"/>
-                                    <stop offset="32%" stop-color="#E6C694"/>
-                                    <stop offset="68%" stop-color="#C89E5D"/>
-                                    <stop offset="100%" stop-color="#F2DFBE"/>
-                                </linearGradient>
-                            </defs>
-                            <!-- Lòng gương sương ngọc trai -->
-                            <ellipse cx="140" cy="184" rx="108" ry="144" fill="url(#portalSkyGrad)"/>
-                            <!-- Viền đôi Baroque ngoài & trong -->
-                            <ellipse cx="140" cy="184" rx="122" ry="158" stroke="url(#baroqueGoldGrad)" stroke-width="5"/>
-                            <ellipse cx="140" cy="184" rx="112" ry="148" stroke="#C2A9A7" stroke-width="1.2"/>
-                            <ellipse cx="140" cy="184" rx="104" ry="140" stroke="rgba(255,255,255,0.85)" stroke-width="1.4"/>
-                            <!-- Vương miện hoa văn Baroque đỉnh gương -->
-                            <path d="M140 12 C 132 22, 120 26, 108 26 C 122 30, 130 34, 140 40 C 150 34, 158 30, 172 26 C 160 26, 148 22, 140 12 Z" fill="url(#baroqueGoldGrad)" stroke="#B78E4E" stroke-width="0.9"/>
-                            <path d="M98 34 C 110 24, 126 24, 140 28 C 154 24, 170 24, 182 34" stroke="#C89E5D" stroke-width="1.3" stroke-linecap="round"/>
-                            <circle cx="140" cy="24" r="3" fill="#DA0000"/>
-                            <!-- Hoa văn chân gương -->
-                            <path d="M108 338 C 122 348, 132 350, 140 356 C 148 350, 158 348, 172 338" stroke="#C89E5D" stroke-width="1.3" stroke-linecap="round"/>
-                            <circle cx="140" cy="346" r="2.4" fill="#DA0000"/>
-                            <!-- 4 đinh tán chạm khắc quanh khung -->
-                            <circle cx="24" cy="184" r="3" fill="#E6C694" stroke="#B78E4E" stroke-width="0.8"/>
-                            <circle cx="256" cy="184" r="3" fill="#E6C694" stroke="#B78E4E" stroke-width="0.8"/>
-                        </svg>
+                        <canvas id="hero-3d-canvas" class="portal-3d-canvas" aria-hidden="true"></canvas>
 
-                        <!-- Trái tim điêu khắc ngọc trai vân vàng -->
-                        <svg class="hero-heart-svg" viewBox="0 0 180 168" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- Fallback SVG nhẹ chỉ hiện nếu trình duyệt tắt WebGL -->
+                        <svg class="portal-fallback-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <defs>
-                                <radialGradient id="heroHeartGrad" cx="35%" cy="28%" r="72%">
+                                <radialGradient id="fbHeartGrad" cx="35%" cy="28%" r="72%">
                                     <stop offset="0%" stop-color="#FFFFFF"/>
-                                    <stop offset="40%" stop-color="#F7EAE1"/>
-                                    <stop offset="76%" stop-color="#DFC1A6"/>
-                                    <stop offset="100%" stop-color="#B98A68"/>
+                                    <stop offset="48%" stop-color="#F5E6D3"/>
+                                    <stop offset="100%" stop-color="#C89E5D"/>
                                 </radialGradient>
-                                <linearGradient id="heroHeartHighlight" x1="42" y1="24" x2="142" y2="140" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="rgba(255,255,255,0.92)"/>
-                                    <stop offset="50%" stop-color="rgba(244,200,142,0.55)"/>
-                                    <stop offset="100%" stop-color="rgba(218,0,0,0.22)"/>
-                                </linearGradient>
                             </defs>
-                            <path d="M90 156 C 85 152, 18 106, 18 56 C 18 27, 40 10, 64 10 C 78 10, 86 18, 90 28 C 94 18, 102 10, 116 10 C 140 10, 162 27, 162 56 C 162 106, 95 152, 90 156 Z" fill="url(#heroHeartGrad)" stroke="url(#heroHeartHighlight)" stroke-width="2"/>
-                            <!-- Vân vàng Kintsugi tinh tế trên trái tim -->
-                            <path d="M44 46 C 58 58, 72 62, 90 78 C 106 92, 118 92, 134 74" stroke="#D8A756" stroke-width="1.35" stroke-opacity="0.72" stroke-linecap="round"/>
-                            <path d="M90 78 C 86 98, 92 118, 88 136" stroke="#D8A756" stroke-width="1.1" stroke-opacity="0.6" stroke-linecap="round"/>
-                            <!-- Điểm sáng bóng ngọc trai -->
-                            <ellipse cx="55" cy="40" rx="14" ry="8" transform="rotate(-28 55 40)" fill="rgba(255,255,255,0.72)"/>
-                            <circle cx="90" cy="78" r="2.6" fill="#DA0000" fill-opacity="0.78"/>
+                            <ellipse cx="110" cy="110" rx="92" ry="104" stroke="#D7B278" stroke-width="3"/>
+                            <path d="M110 176 C 105 172, 46 130, 46 84 C 46 58, 66 42, 87 42 C 99 42, 106 49, 110 58 C 114 49, 121 42, 133 42 C 154 42, 174 58, 174 84 C 174 130, 115 172, 110 176 Z" fill="url(#fbHeartGrad)"/>
                         </svg>
                     </div>
                 </div>
@@ -197,24 +156,24 @@
             <p class="hero-tagline">
                 <span data-photo-total>52</span> Khoảnh Khắc Kết Nối Trái Tim Bằng Yêu Thương
             </p>
-            <p class="hero-subline">Một bức thư nhỏ &amp; cuốn nhật ký ảnh dành riêng cho em</p>
+            <p class="hero-subline">Một bức thư nhỏ &amp; dòng thời gian ảnh dành riêng cho em</p>
 
             <div class="hero-cta-group">
                 <button id="start-journey-btn"
                         type="button"
                         class="btn-primary"
-                        aria-label="Bắt đầu hành trình 19/12 và phát nhạc từ 1:40">
+                        aria-label="Bắt đầu hành trình 19/12">
                     <svg class="btn-primary__frame" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">
                         <rect x="1" y="1" width="238" height="54" rx="27"/>
                     </svg>
                     <span>Bắt đầu hành trình</span>
                     <span aria-hidden="true">→</span>
                 </button>
-                <span class="hero-cta-note">Chạm để mở nhạc từ 1:40 — Dangrangto “để dành cho em”</span>
+                <span class="hero-cta-note">Nhạc nền “để dành cho em” (1:40) — Dangrangto</span>
             </div>
         </section>
 
-        <!-- HỒI 1: CÁC NHỊP CẢM XÚC MỜ-RÕ (NOOMO BLUR-TO-CRISP) + CAMEO NỔI BẬT -->
+        <!-- HỒI 1: CÁC NHỊP CẢM XÚC MỜ-RÕ + DẢI CAMEO NỔI BẬT (KHÔNG ĐÁNH SỐ) -->
         <section id="story-section" class="story-section" aria-label="Câu chuyện kỷ niệm 19/12">
             <div class="narrative-beats">
                 <div class="blur-beat">
@@ -235,7 +194,7 @@
 
                 <div class="blur-beat">
                     <p class="blur-beat__text">
-                        Từng điều nhỏ nhặt chu đáo, từng cái nắm tay, và <em><span data-photo-total>52</span> khung hình</em> cất giữ cho riêng hai đứa
+                        Từng điều nhỏ nhặt chu đáo, từng cái nắm tay, và <em><span data-photo-total>52</span> khung hình</em> cất giữ theo từng tháng năm bên nhau
                     </p>
                     <div class="noomo-divider" aria-hidden="true">
                         <span class="noomo-divider__line"></span>
@@ -245,7 +204,7 @@
                 </div>
             </div>
 
-            <!-- Dải khung gương bầu dục Cameo xem trước ảnh nổi bật -->
+            <!-- Dải khung gương bầu dục Cameo (chỉ hiện ngày chụp, không đánh số ảnh) -->
             <div class="cameo-showcase">
                 <div class="cameo-header">
                     <span class="cameo-label">✦ Những Khung Hình Mở Màn</span>
@@ -265,7 +224,6 @@
             <article class="paper-card">
                 <div class="paper-frame-outer">
                     <div class="paper-frame-inner">
-                        <!-- Huy hiệu 19 • 12 & Cá vàng + trái tim -->
                         <div class="reveal-line letter-crest">
                             <div class="letter-date-badge">
                                 <span class="letter-date-badge__dot" aria-hidden="true"></span>
@@ -324,22 +282,22 @@
             </article>
         </section>
 
-        <!-- HỒI 3: TRIỂN LÃM TRỌN BỘ 52 ẢNH KỶ NIỆM (MASONRY & POLAROID) -->
-        <section id="gallery-section" class="gallery-section" aria-label="Triển lãm 52 ảnh kỷ niệm">
+        <!-- HỒI 3: DÒNG THỜI GIAN TRỌN BỘ 52 ẢNH (CHRONOLOGICAL TIMELINE, ZERO #NUM) -->
+        <section id="gallery-section" class="gallery-section" aria-label="Dòng thời gian 52 ảnh kỷ niệm">
             <header class="gallery-header">
-                <span class="section-chapter">Chương III • Triển Lãm Ký Ức</span>
+                <span class="section-chapter">Chương III • Dòng Thời Gian Ký Ức</span>
                 <h2 class="section-title">
-                    <span data-photo-total>52</span> Khoảnh Khắc Bên Nhau
+                    <span data-photo-total>52</span> Khoảnh Khắc Theo Dòng Thời Gian
                 </h2>
                 <p class="gallery-subtitle">
-                    Chuyển đổi giữa khung trưng bày Masonry và Polaroid, lọc ảnh dọc hoặc ngang, hoặc mở trình chiếu toàn màn hình cùng giai điệu 1:40.
+                    Sắp xếp từ những ngày đầu tiên đến hiện tại theo từng tháng kỷ niệm. Chạm vào bất kỳ bức ảnh nào để xem toàn màn hình hoặc mở trình chiếu.
                 </p>
                 <div id="gallery-count" class="gallery-count-pill" aria-live="polite">
                     52 khoảnh khắc
                 </div>
             </header>
 
-            <div class="gallery-toolbar" role="region" aria-label="Điều khiển triển lãm ảnh">
+            <div class="gallery-toolbar" role="region" aria-label="Điều khiển dòng thời gian ảnh">
                 <div id="gallery-filters" class="gallery-filter-group" role="group" aria-label="Lọc ảnh theo hướng">
                     <button type="button" class="btn-secondary is-active" data-filter="all" aria-pressed="true">
                         Tất cả (<span data-filter-count="all">52</span>)
@@ -354,8 +312,8 @@
 
                 <div class="gallery-toolbar-right">
                     <div id="gallery-view-toggle" class="gallery-view-group" role="group" aria-label="Chế độ xem">
-                        <button type="button" class="btn-secondary is-active" data-view="masonry" aria-pressed="true">
-                            Masonry
+                        <button type="button" class="btn-secondary is-active" data-view="timeline" aria-pressed="true">
+                            Timeline
                         </button>
                         <button type="button" class="btn-secondary" data-view="polaroid" aria-pressed="false">
                             Polaroid
@@ -371,72 +329,63 @@
                 </div>
             </div>
 
-            <!-- Lưới ảnh do gallery.js dựng từ window.LETTER_PHOTOS -->
-            <div id="gallery-grid" class="lg-grid is-masonry" data-view="masonry"></div>
+            <!-- Dòng thời gian theo từng tháng do gallery.js dựng từ window.LETTER_PHOTOS -->
+            <div id="gallery-grid" class="lg-grid lg-timeline is-timeline" data-view="timeline"></div>
         </section>
 
-        <!-- HỒI 4: PHÒNG TRÁI TIM KỶ NIỆM (NOOMO HEART STUDIO) & LỜI KẾT -->
-        <section id="keepsake-section" class="keepsake-section" aria-label="Trái tim kỷ niệm tương tác">
+        <!-- HỒI 4: PHÒNG TRÁI TIM 3D PBR & THẢ TIM CHO HÓI -->
+        <section id="keepsake-section" class="keepsake-section" aria-label="Phòng trái tim 3D kỷ niệm">
             <header class="section-heading-block">
-                <span class="section-chapter">Chương IV • Dấu Ấn Yêu Thương</span>
-                <h2 class="section-title">Chọn Sắc Màu Trái Tim Của Hai Đứa</h2>
+                <span class="section-chapter">Chương IV • Dấu Ấn 3D Yêu Thương</span>
+                <h2 class="section-title">Chọn Chất Liệu Trái Tim Của Hai Đứa</h2>
             </header>
 
             <div id="keepsake-stage" class="keepsake-stage">
                 <div id="keepsake-portal" class="keepsake-portal">
-                    <div id="keepsake-portal-inner" class="keepsake-portal__inner">
-                        <svg class="baroque-frame-svg" viewBox="0 0 240 294" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <ellipse cx="120" cy="147" rx="94" ry="122" fill="rgba(255,255,255,0.68)"/>
-                            <ellipse cx="120" cy="147" rx="104" ry="132" stroke="#D7B278" stroke-width="3.2"/>
-                            <ellipse cx="120" cy="147" rx="96" ry="124" stroke="#C2A9A7" stroke-width="1"/>
-                            <circle cx="120" cy="15" r="3" fill="#DA0000"/>
-                            <circle cx="120" cy="279" r="2.5" fill="#DA0000"/>
-                        </svg>
+                    <canvas id="keepsake-3d-canvas" class="portal-3d-canvas" aria-hidden="true"></canvas>
 
-                        <svg id="keepsake-heart-svg" class="keepsake-heart-svg" viewBox="0 0 180 168" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <defs>
-                                <radialGradient id="studioHeartGrad" cx="34%" cy="28%" r="74%">
-                                    <stop offset="0%" style="stop-color: var(--heart-core-a)"/>
-                                    <stop offset="52%" style="stop-color: var(--heart-core-b)"/>
-                                    <stop offset="100%" style="stop-color: var(--heart-core-c)"/>
-                                </radialGradient>
-                            </defs>
-                            <path d="M90 156 C 85 152, 18 106, 18 56 C 18 27, 40 10, 64 10 C 78 10, 86 18, 90 28 C 94 18, 102 10, 116 10 C 140 10, 162 27, 162 56 C 162 106, 95 152, 90 156 Z" fill="url(#studioHeartGrad)" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
-                            <path d="M46 48 C 60 60, 74 64, 90 78 C 106 90, 118 90, 134 74" style="stroke: var(--heart-vein)" stroke-width="1.5" stroke-opacity="0.72" stroke-linecap="round"/>
-                            <ellipse cx="56" cy="40" rx="14" ry="8" transform="rotate(-28 56 40)" fill="rgba(255,255,255,0.68)"/>
-                        </svg>
-                    </div>
+                    <!-- Fallback SVG nhẹ chỉ hiện khi WebGL không khả dụng -->
+                    <svg class="portal-fallback-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="fbStudioHeartGrad" cx="34%" cy="28%" r="74%">
+                                <stop offset="0%" style="stop-color: var(--heart-core-a)"/>
+                                <stop offset="52%" style="stop-color: var(--heart-core-b)"/>
+                                <stop offset="100%" style="stop-color: var(--heart-core-c)"/>
+                            </radialGradient>
+                        </defs>
+                        <path d="M110 176 C 105 172, 46 130, 46 84 C 46 58, 66 42, 87 42 C 99 42, 106 49, 110 58 C 114 49, 121 42, 133 42 C 154 42, 174 58, 174 84 C 174 130, 115 172, 110 176 Z" fill="url(#fbStudioHeartGrad)"/>
+                    </svg>
                 </div>
 
-                <!-- Bảng chất liệu / sắc thái trái tim lấy cảm hứng từ Noomo Valentime -->
-                <div id="tint-swatches" class="tint-swatches" role="group" aria-label="Chọn sắc màu trái tim kỷ niệm">
+                <!-- 6 chất liệu Blender 3D PBR kết nối trực tiếp window.Valentime3D.setMaterial(...) -->
+                <div id="tint-swatches" class="tint-swatches" role="group" aria-label="Chọn chất liệu trái tim 3D">
                     <button type="button" class="btn-secondary tint-btn is-active" data-tint="pearl" aria-pressed="true">
-                        <span class="tint-swatch-dot" style="background: #FFFFFF;"></span>
+                        <span class="tint-swatch-dot" style="background: #FBF2E8;"></span>
                         <span>Ngọc trai</span>
                     </button>
-                    <button type="button" class="btn-secondary tint-btn" data-tint="crimson" aria-pressed="false">
-                        <span class="tint-swatch-dot" style="background: #DA0000;"></span>
+                    <button type="button" class="btn-secondary tint-btn" data-tint="velvet" aria-pressed="false">
+                        <span class="tint-swatch-dot" style="background: #B50516;"></span>
                         <span>Nhung đỏ</span>
                     </button>
                     <button type="button" class="btn-secondary tint-btn" data-tint="gold" aria-pressed="false">
-                        <span class="tint-swatch-dot" style="background: #F9E4A4;"></span>
-                        <span>Vàng lá</span>
+                        <span class="tint-swatch-dot" style="background: #F0C46C;"></span>
+                        <span>Vàng 24K</span>
                     </button>
-                    <button type="button" class="btn-secondary tint-btn" data-tint="coral" aria-pressed="false">
-                        <span class="tint-swatch-dot" style="background: #FFAF91;"></span>
-                        <span>San hô</span>
-                    </button>
-                    <button type="button" class="btn-secondary tint-btn" data-tint="quartz" aria-pressed="false">
-                        <span class="tint-swatch-dot" style="background: #FF97F7;"></span>
+                    <button type="button" class="btn-secondary tint-btn" data-tint="rose" aria-pressed="false">
+                        <span class="tint-swatch-dot" style="background: #F7A6D4;"></span>
                         <span>Thạch anh hồng</span>
                     </button>
+                    <button type="button" class="btn-secondary tint-btn" data-tint="coral" aria-pressed="false">
+                        <span class="tint-swatch-dot" style="background: #FF9D7E;"></span>
+                        <span>San hô</span>
+                    </button>
                     <button type="button" class="btn-secondary tint-btn" data-tint="jade" aria-pressed="false">
-                        <span class="tint-swatch-dot" style="background: #B7FFE3;"></span>
+                        <span class="tint-swatch-dot" style="background: #8FE8C7;"></span>
                         <span>Ngọc bích</span>
                     </button>
                 </div>
 
-                <!-- Nút thả tim cho Hói + mốc kỷ niệm 19 trái tim -->
+                <!-- Nút thả tim cho Hói với hiệu ứng rung tim 3D + pháo hoa tim + mốc 19 tim -->
                 <div class="keepsake-cta-row">
                     <button id="love-btn" type="button" class="btn-primary">
                         <svg class="btn-primary__frame" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">
@@ -466,33 +415,66 @@
     <!-- FULLSCREEN CINEMA LIGHTBOX (do gallery.js quản lý) -->
     <div id="gallery-lightbox" class="lg-lightbox" aria-hidden="true"></div>
 
-    <!-- TRÌNH PHÁT NHẠC NỀN NỔI PEARL-GLASS 2 HÀNG (KẾT NỐI window.LetterMusic) -->
-    <aside id="music-widget" class="music-widget" aria-label="Trình phát nhạc nền">
-        <div class="music-widget__header">
-            <div class="music-vinyl" aria-hidden="true"></div>
+    <!-- ======================================================================
+         UI ĐĨA CASSETTE XOAY GÓC PHẢI DƯỚI (SPINNING CASSETTE DECK WIDGET)
+         ====================================================================== -->
+    <aside id="cassette-widget" class="cassette-widget" aria-label="Máy phát nhạc băng cassette góc phải">
+        <span class="cassette-screw cassette-screw--tl" aria-hidden="true"></span>
+        <span class="cassette-screw cassette-screw--tr" aria-hidden="true"></span>
+        <span class="cassette-screw cassette-screw--bl" aria-hidden="true"></span>
+        <span class="cassette-screw cassette-screw--br" aria-hidden="true"></span>
 
-            <div class="music-info">
-                <div class="music-title-line">
-                    <span id="music-title" class="music-title">để dành cho em</span>
-                    <span class="music-highlight-badge" title="Bắt đầu từ đoạn 1:40">1:40</span>
-                </div>
-                <div class="music-meta-line">
-                    <span class="music-eq" aria-hidden="true">
-                        <span></span><span></span><span></span>
-                    </span>
-                    <span id="music-artist" class="music-artist">Dangrangto</span>
-                    <span class="music-meta-sep" aria-hidden="true">•</span>
-                    <span id="music-time" class="music-time">1:40</span>
-                </div>
+        <!-- Nhãn băng Cassette -->
+        <div class="cassette-label">
+            <div class="cassette-label__top">
+                <span class="cassette-side-tag">
+                    <span class="cassette-led" aria-hidden="true"></span>
+                    <span>SIDE A · 1:40</span>
+                </span>
+                <span id="music-time" class="cassette-time">1:40</span>
+            </div>
+            <div class="cassette-track">
+                <span id="music-title" class="cassette-title">để dành cho em</span>
+                <span id="music-artist" class="cassette-artist">Dangrangto</span>
             </div>
         </div>
 
-        <div id="music-progress-track" class="music-progress-track" role="presentation">
-            <div id="music-progress-fill" class="music-progress-fill"></div>
-            <span id="music-progress-marker" class="music-progress-marker" title="Đoạn điệp khúc 1:40"></span>
+        <!-- Cửa sổ 2 đĩa băng Cassette xoay đồng bộ -->
+        <div id="cassette-window"
+             class="cassette-window"
+             role="button"
+             tabindex="0"
+             aria-label="Chạm vào băng cassette để phát hoặc tạm dừng nhạc"
+             title="Chạm để phát / tạm dừng">
+            <div class="cassette-reel" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="11" stroke="#F4C88E" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    <path d="M16 7V11M16 21V25M7 16H11M21 16H25M9.6 9.6L12.5 12.5M19.5 19.5L22.4 22.4M22.4 9.6L19.5 12.5M12.5 19.5L9.6 22.4" stroke="#FAF5F0" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="cassette-tape-bridge" aria-hidden="true">
+                <span class="cassette-eq">
+                    <span></span><span></span><span></span><span></span>
+                </span>
+            </div>
+
+            <div class="cassette-reel" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="11" stroke="#F4C88E" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    <path d="M16 7V11M16 21V25M7 16H11M21 16H25M9.6 9.6L12.5 12.5M19.5 19.5L22.4 22.4M22.4 9.6L19.5 12.5M12.5 19.5L9.6 22.4" stroke="#FAF5F0" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
         </div>
 
-        <div class="music-widget__controls-row">
+        <!-- Thanh tiến trình có điểm đánh dấu 1:40 -->
+        <div id="music-progress-track" class="music-progress-track" role="presentation">
+            <div id="music-progress-fill" class="music-progress-fill"></div>
+            <span id="music-progress-marker" class="music-progress-marker" title="Đoạn 1:40"></span>
+        </div>
+
+        <!-- Nút điều khiển máy cassette -->
+        <div class="cassette-controls">
             <div class="music-controls-group">
                 <button id="music-play-btn"
                         type="button"
@@ -555,12 +537,17 @@
                href="https://www.youtube.com/watch?v=QxXYWMIQAcQ&t=100s"
                target="_blank"
                rel="noopener noreferrer">
-                Mở trên YouTube (1:40) ↗
+                YouTube ↗
             </a>
         </div>
     </aside>
 
-    <!-- Scripts (thứ tự chuẩn cho GitHub Pages /-2026/) -->
+    <!-- Local Vendor Libraries (GSAP + ScrollTrigger, zero CDN dependency) -->
+    <script src="./vendor/gsap.min.js"></script>
+    <script src="./vendor/ScrollTrigger.min.js"></script>
+    <!-- Blender-lit Three.js PBR 3D Engine -->
+    <script type="module" src="./scene3d.js"></script>
+    <!-- Data, Music, Chronological Timeline Gallery & Orchestration -->
     <script src="./photos.js"></script>
     <script src="./music.js"></script>
     <script src="./gallery.js"></script>
