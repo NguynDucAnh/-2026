@@ -1,11 +1,12 @@
 /* ==========================================================================
    Gửi Cá Dàng của ck — 19/12
-   Main UI Orchestrator:
-   - Blender-lit Three.js PBR 3D Engine Integration (window.Valentime3D)
-   - GSAP 3 + ScrollTrigger Storytelling Motion (graceful fallback)
-   - Right-Corner Spinning Cassette Deck + Autoplay Sync (window.LetterMusic)
-   - Chronological Timeline Gallery & Zero-Number Cameos (window.LetterGallery)
-   - Interactive 3D Heart Studio (6 PBR Finishes) + "Thả tim cho Hói 💛"
+   Blender-Grade UI/UX Orchestrator:
+   - Desktop Lenis Liquid Smooth Scroll + GSAP 3 / ScrollTrigger Scrubbing
+   - Three.js PBR 3D Studio Sync (setScrollProgress, setPointer, setMaterial, pulseHeart)
+   - Minimalist Desktop Magnetic Cursor (fine-pointer only; hidden on iPhone)
+   - Smooth Angular-Velocity Cassette Reel Physics + Autoplay Sync
+   - Chronological Timeline Gallery & Zero-Number Cameos
+   - Juicy "Thả tim cho Hói 💛" (3D Shockwave + Ripple + 19-Heart Celebration)
    ========================================================================== */
 
 (function () {
@@ -63,9 +64,16 @@
     const reducedMotionQuery = window.matchMedia
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : { matches: false };
+    const finePointerQuery = window.matchMedia
+        ? window.matchMedia('(hover: hover) and (pointer: fine)')
+        : { matches: false };
 
     function prefersReducedMotion() {
         return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    }
+
+    function hasFinePointer() {
+        return Boolean(finePointerQuery && finePointerQuery.matches);
     }
 
     function formatTime(seconds) {
@@ -104,12 +112,12 @@
         }
 
         const dismiss = () => preloader.classList.add('is-done');
-        setTimeout(dismiss, 760);
+        setTimeout(dismiss, 720);
         preloader.addEventListener('click', dismiss, { once: true });
     }
 
     /* ======================================================================
-       2. THREE.JS BLENDER 3D ENGINE + 2D FALLBACK CANVAS
+       2. THREE.JS BLENDER CYCLES 3D ENGINE + POINTER WIND + 2D FALLBACK
        ====================================================================== */
     let webglActive = false;
     let fallbackCanvasStarted = false;
@@ -129,7 +137,7 @@
                 return true;
             }
         } catch (err) {
-            // Graceful fallback to 2D canvas + SVG below
+            // Graceful fallback below
         }
         return false;
     }
@@ -220,6 +228,20 @@
     }
 
     function init3DOrchestration() {
+        // Feed normalized pointer coordinates into Valentime3D for wind-reactive 3D rose petals
+        window.addEventListener(
+            'pointermove',
+            (event) => {
+                if (!window.Valentime3D || typeof window.Valentime3D.setPointer !== 'function') return;
+                const w = window.innerWidth || 1;
+                const h = window.innerHeight || 1;
+                const nx = (event.clientX / w) * 2 - 1;
+                const ny = -((event.clientY / h) * 2 - 1);
+                window.Valentime3D.setPointer(nx, ny);
+            },
+            { passive: true }
+        );
+
         if (window.Valentime3D && boot3DEngine(window.Valentime3D)) {
             return;
         }
@@ -235,7 +257,6 @@
             { once: true }
         );
 
-        // Fallback safeguard if module script doesn't provide WebGL shortly after load
         setTimeout(() => {
             if (!webglActive) {
                 if (window.Valentime3D && boot3DEngine(window.Valentime3D)) return;
@@ -245,9 +266,173 @@
     }
 
     /* ======================================================================
-       3. CURSOR-TRACKING OBSIDIAN CTA GLOW
+       3. DESKTOP LIQUID SMOOTH SCROLL (LENIS + GSAP TICKER)
+       ====================================================================== */
+    let lenisInstance = null;
+
+    function scrollToTarget(target, offsetY) {
+        if (lenisInstance) {
+            lenisInstance.scrollTo(target, {
+                offset: offsetY || 0,
+                duration: 1.2
+            });
+            return;
+        }
+        if (typeof target === 'number') {
+            window.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+            return;
+        }
+        if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+    }
+
+    function initLenisSmoothScroll(onScrollCallback) {
+        // Keep iOS / iPhone 15 Pro Max native 120Hz touch scroll untouched; activate Lenis on Desktop fine pointer
+        if (!hasFinePointer() || prefersReducedMotion() || typeof window.Lenis !== 'function') {
+            return;
+        }
+
+        try {
+            lenisInstance = new window.Lenis({
+                duration: 1.15,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+                wheelMultiplier: 0.95
+            });
+
+            lenisInstance.on('scroll', () => {
+                if (window.ScrollTrigger && typeof window.ScrollTrigger.update === 'function') {
+                    window.ScrollTrigger.update();
+                }
+                if (typeof onScrollCallback === 'function') {
+                    onScrollCallback();
+                }
+            });
+
+            if (window.gsap && window.gsap.ticker) {
+                window.gsap.ticker.add((time) => {
+                    if (lenisInstance) lenisInstance.raf(time * 1000);
+                });
+                window.gsap.ticker.lagSmoothing(0);
+            } else {
+                const raf = (time) => {
+                    if (lenisInstance) lenisInstance.raf(time);
+                    requestAnimationFrame(raf);
+                };
+                requestAnimationFrame(raf);
+            }
+
+            // Pause Lenis while Cinema Lightbox is open so modal scroll never leaks to page
+            const lightboxEl = document.getElementById('gallery-lightbox');
+            if (lightboxEl && 'MutationObserver' in window) {
+                const mo = new MutationObserver(() => {
+                    if (!lenisInstance) return;
+                    if (lightboxEl.classList.contains('is-open')) lenisInstance.stop();
+                    else lenisInstance.start();
+                });
+                mo.observe(lightboxEl, { attributes: true, attributeFilter: ['class'] });
+            }
+        } catch (err) {
+            lenisInstance = null;
+        }
+    }
+
+    /* ======================================================================
+       4. MINIMALIST MAGNETIC CURSOR (DESKTOP pointer: fine ONLY)
+       ====================================================================== */
+    function initMagneticCursor() {
+        if (!hasFinePointer() || prefersReducedMotion()) return;
+
+        const root = document.getElementById('magnetic-cursor');
+        const ring = document.getElementById('magnetic-cursor-ring');
+        const dot = document.getElementById('magnetic-cursor-dot');
+        const label = document.getElementById('magnetic-cursor-label');
+        if (!root || !ring || !dot || !label) return;
+
+        let targetX = -100;
+        let targetY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let rafId = null;
+
+        function setCursorMode(mode, badgeText) {
+            root.classList.toggle('is-hover', mode === 'hover');
+            root.classList.toggle('is-badge', mode === 'badge');
+            label.textContent = mode === 'badge' ? badgeText : '';
+        }
+
+        function tick() {
+            if (document.hidden || !visible) {
+                rafId = null;
+                return;
+            }
+            const dx = targetX - ringX;
+            const dy = targetY - ringY;
+            ringX += dx * 0.18;
+            ringY += dy * 0.18;
+
+            ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+            dot.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
+
+            if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                ringX = targetX;
+                ringY = targetY;
+                ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+                rafId = null;
+            }
+        }
+
+        window.addEventListener(
+            'pointermove',
+            (event) => {
+                if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+                targetX = event.clientX;
+                targetY = event.clientY;
+                if (!visible) {
+                    visible = true;
+                    ringX = targetX;
+                    ringY = targetY;
+                    root.classList.add('is-visible');
+                }
+                if (!rafId) rafId = requestAnimationFrame(tick);
+
+                const el = event.target;
+                if (!el || typeof el.closest !== 'function') return;
+
+                const cursorTarget = el.closest('[data-cursor]');
+                if (cursorTarget) {
+                    setCursorMode('badge', cursorTarget.getAttribute('data-cursor') || '');
+                    return;
+                }
+                if (el.closest('.lg-card-btn, .cameo-item')) {
+                    setCursorMode('badge', 'XEM');
+                    return;
+                }
+                if (el.closest('button, a, .cassette-window, .music-progress-track')) {
+                    setCursorMode('hover', '');
+                    return;
+                }
+                setCursorMode('default', '');
+            },
+            { passive: true }
+        );
+
+        document.addEventListener('pointerleave', () => {
+            visible = false;
+            root.classList.remove('is-visible');
+        });
+    }
+
+    /* ======================================================================
+       5. CURSOR-TRACKING OBSIDIAN CTA GLOW & SUBTLE MAGNETIC PULL
        ====================================================================== */
     function initCursorGlowButtons() {
+        const fine = hasFinePointer() && !prefersReducedMotion();
+
         document.querySelectorAll('.btn-primary').forEach((btn) => {
             btn.addEventListener('pointermove', (event) => {
                 const rect = btn.getBoundingClientRect();
@@ -256,12 +441,22 @@
                 const y = ((event.clientY - rect.top) / rect.height) * 100;
                 btn.style.setProperty('--x', `${x.toFixed(1)}%`);
                 btn.style.setProperty('--y', `${y.toFixed(1)}%`);
+
+                if (fine) {
+                    const mx = ((event.clientX - rect.left) / rect.width - 0.5) * 7;
+                    const my = ((event.clientY - rect.top) / rect.height - 0.5) * 5;
+                    btn.style.transform = `translate3d(${mx.toFixed(1)}px, ${(my - 2).toFixed(1)}px, 0)`;
+                }
+            });
+
+            btn.addEventListener('pointerleave', () => {
+                btn.style.transform = '';
             });
         });
     }
 
     /* ======================================================================
-       4. DYNAMIC PHOTO COUNTS & ZERO-NUMBER OVAL CAMEO HIGHLIGHT RAIL
+       6. DYNAMIC PHOTO COUNTS & ZERO-NUMBER OVAL CAMEO HIGHLIGHT RAIL
        ====================================================================== */
     function syncPhotoTotalLabels() {
         const photos = getAllPhotos();
@@ -325,7 +520,7 @@
     }
 
     /* ======================================================================
-       5. AMBIENT TAP SPARKLES
+       7. AMBIENT TAP SPARKLES
        ====================================================================== */
     function spawnSparkleBurst(x, y, count) {
         const glyphs = ['✦', '♡', '✧', '·'];
@@ -358,7 +553,13 @@
         document.addEventListener('click', (event) => {
             const target = event.target;
             if (!target || typeof target.closest !== 'function') return;
-            if (target.closest('button, a, [role="button"], .cassette-widget, .lg-lightbox, .site-header')) return;
+            if (
+                target.closest(
+                    'button, a, [role="button"], .cassette-widget, .lg-lightbox, .site-header, .portal-3d-canvas'
+                )
+            ) {
+                return;
+            }
             if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
 
             spawnSparkleBurst(event.clientX, event.clientY, 5);
@@ -366,7 +567,7 @@
     }
 
     /* ======================================================================
-       6. RIGHT-CORNER SPINNING CASSETTE DECK + AUTOPLAY & 3D AUDIO SYNC
+       8. RIGHT-CORNER SPINNING CASSETTE DECK (SMOOTH REEL SPIN-UP/COAST-DOWN)
        ====================================================================== */
     const musicBridge = {
         triggerOnOpen: () => {}
@@ -379,6 +580,7 @@
         const headerSoundLabel = document.getElementById('header-sound-label');
         if (!widget) return;
 
+        const reels = Array.from(widget.querySelectorAll('.cassette-reel'));
         const playBtn = document.getElementById('music-play-btn');
         const replay140Btn = document.getElementById('music-replay-btn');
         const muteBtn = document.getElementById('music-mute-btn');
@@ -392,6 +594,53 @@
         const noticeBar = document.getElementById('music-notice');
         const noticeText = document.getElementById('music-notice-text');
         const noticeYtLink = document.getElementById('music-notice-yt');
+
+        // Silky analog tape reel inertia physics (smooth spin-up & coast-down)
+        let reelAngle = 0;
+        let reelOmega = 0; // deg/s
+        let targetOmega = 0;
+        let reelRafId = null;
+        let lastReelTs = 0;
+
+        function stepReels(ts) {
+            if (document.hidden || prefersReducedMotion()) {
+                reelRafId = null;
+                return;
+            }
+            const dt = lastReelTs ? Math.min(0.05, (ts - lastReelTs) / 1000) : 0.016;
+            lastReelTs = ts;
+
+            const accel = targetOmega > reelOmega ? 5.2 : 3.4;
+            reelOmega += (targetOmega - reelOmega) * Math.min(1, dt * accel);
+
+            if (Math.abs(reelOmega) < 0.35 && targetOmega === 0) {
+                reelOmega = 0;
+                reelRafId = null;
+                return;
+            }
+
+            reelAngle = (reelAngle + reelOmega * dt) % 360;
+            const tf = `rotate3d(0, 0, 1, ${reelAngle.toFixed(1)}deg)`;
+            for (let i = 0; i < reels.length; i++) {
+                reels[i].style.transform = tf;
+            }
+            reelRafId = requestAnimationFrame(stepReels);
+        }
+
+        function setReelSpinning(playing) {
+            targetOmega = playing && !prefersReducedMotion() ? 108 : 0;
+            if ((targetOmega > 0 || reelOmega > 0.35) && !reelRafId && !document.hidden) {
+                lastReelTs = 0;
+                reelRafId = requestAnimationFrame(stepReels);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && targetOmega > 0 && !reelRafId) {
+                lastReelTs = 0;
+                reelRafId = requestAnimationFrame(stepReels);
+            }
+        });
 
         const playIconSvg =
             '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>';
@@ -457,13 +706,12 @@
 
             widget.classList.toggle('is-playing', isPlaying);
             widget.classList.toggle('is-waiting-gesture', waitingGesture);
+            setReelSpinning(isPlaying);
 
-            // Sync Three.js 3D Heart rhythmic breathing with audio playback
             if (window.Valentime3D && typeof window.Valentime3D.setAudioPlaying === 'function') {
                 window.Valentime3D.setAudioPlaying(isPlaying && !isMuted);
             }
 
-            // Sync Header Sound Button
             if (headerSoundBtn) {
                 const soundActive = isPlaying && !isMuted;
                 headerSoundBtn.classList.toggle('is-playing', soundActive);
@@ -533,15 +781,10 @@
                 }
             }
 
-            if (latestState.usingFallback) {
-                setNotice('Giai điệu hộp nhạc', true);
-            } else if (isError) {
-                setNotice('Mở trên YouTube', true);
-            } else if (waitingGesture) {
-                setNotice('Chạm để bật nhạc (1:40)', false);
-            } else {
-                setNotice('', false);
-            }
+            if (latestState.usingFallback) setNotice('Giai điệu hộp nhạc', true);
+            else if (isError) setNotice('Mở trên YouTube', true);
+            else if (waitingGesture) setNotice('Chạm để bật nhạc (1:40)', false);
+            else setNotice('', false);
         }
 
         function handleTogglePlay() {
@@ -628,10 +871,11 @@
     }
 
     /* ======================================================================
-       7. NAVIGATION, GSAP SCROLLTRIGGER & BLUR-TO-CRISP REVEAL
+       9. NAVIGATION, GSAP SCRUBBED HERO PARALLAX & SCROLL CHOREOGRAPHY
        ====================================================================== */
     function initNavigationAndMotion() {
         const siteHeader = document.getElementById('site-header');
+        const heroStage = document.getElementById('hero-stage');
         const startBtn = document.getElementById('start-journey-btn');
         const heroPortal = document.getElementById('hero-portal');
         const storySection = document.getElementById('story-section');
@@ -653,7 +897,7 @@
             revealLines.forEach((el) => el.classList.add('shown'));
         }
 
-        function onScroll() {
+        function updateScrollDrivenState() {
             if (siteHeader) {
                 siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
             }
@@ -663,8 +907,25 @@
                 window.Valentime3D.setScrollProgress(progress);
             }
         }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
+
+        // Start Desktop Lenis smooth scroll synced with GSAP ticker
+        initLenisSmoothScroll(updateScrollDrivenState);
+        window.addEventListener('scroll', updateScrollDrivenState, { passive: true });
+        updateScrollDrivenState();
+
+        // Smooth Lenis anchor links on desktop
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+            anchor.addEventListener('click', (event) => {
+                const href = anchor.getAttribute('href');
+                if (!href || href.length < 2) return;
+                const dest = document.querySelector(href);
+                if (!dest) return;
+                if (lenisInstance) {
+                    event.preventDefault();
+                    scrollToTarget(dest, -72);
+                }
+            });
+        });
 
         // Mobile Drawer
         function openDrawer() {
@@ -672,6 +933,7 @@
             mobileDrawer.classList.add('is-open');
             mobileDrawer.setAttribute('aria-hidden', 'false');
             if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'true');
+            if (lenisInstance) lenisInstance.stop();
         }
 
         function closeDrawer() {
@@ -679,6 +941,7 @@
             mobileDrawer.classList.remove('is-open');
             mobileDrawer.setAttribute('aria-hidden', 'true');
             if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'false');
+            if (lenisInstance) lenisInstance.start();
         }
 
         if (menuOpenBtn) menuOpenBtn.addEventListener('click', openDrawer);
@@ -707,7 +970,7 @@
                 spawnSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
             }
             if (storySection) {
-                storySection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+                scrollToTarget(storySection, -72);
             }
             setTimeout(() => {
                 blurBeats.forEach((el) => el.classList.add('is-crisp'));
@@ -715,19 +978,32 @@
         }
 
         if (startBtn) startBtn.addEventListener('click', () => launchJourney(startBtn));
+
+        // 360° Drag vs Tap discrimination on Hero 3D Heart portal
         if (heroPortal) {
-            heroPortal.addEventListener('click', () => {
-                musicBridge.triggerOnOpen();
-                if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
-                    window.Valentime3D.pulseHeart('hero');
-                }
-            });
-            heroPortal.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    launchJourney(heroPortal);
-                }
-            });
+            let downX = 0;
+            let downY = 0;
+            heroPortal.addEventListener(
+                'pointerdown',
+                (event) => {
+                    downX = event.clientX;
+                    downY = event.clientY;
+                },
+                { passive: true }
+            );
+            heroPortal.addEventListener(
+                'pointerup',
+                (event) => {
+                    const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
+                    if (moved < 7) {
+                        musicBridge.triggerOnOpen();
+                        if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
+                            window.Valentime3D.pulseHeart('hero');
+                        }
+                    }
+                },
+                { passive: true }
+            );
         }
 
         if (headerSlideshowBtn) {
@@ -749,16 +1025,34 @@
 
         if (backToTopBtn) {
             backToTopBtn.addEventListener('click', () => {
-                window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+                scrollToTarget(0, 0);
             });
         }
 
-        // Motion choreography: GSAP + ScrollTrigger when available, IntersectionObserver fallback
+        // Motion choreography: GSAP + ScrollTrigger (scrubbed Hero parallax + chapter reveals)
         if (prefersReducedMotion()) {
             revealAllStoryText();
         } else if (window.gsap && window.ScrollTrigger) {
             window.gsap.registerPlugin(window.ScrollTrigger);
 
+            // Scrubbed GPU-only Hero Parallax
+            if (heroStage) {
+                const heroTl = window.gsap.timeline({
+                    scrollTrigger: {
+                        trigger: heroStage,
+                        start: 'top top',
+                        end: 'bottom top',
+                        scrub: 0.7
+                    }
+                });
+                heroTl
+                    .to('.hero-numeral--left', { x: -34, y: -28, opacity: 0.45, ease: 'none' }, 0)
+                    .to('.hero-numeral--right', { x: 34, y: -28, opacity: 0.45, ease: 'none' }, 0)
+                    .to('.hero-crimson-script', { y: -24, ease: 'none' }, 0)
+                    .to('.hero-tagline, .hero-subline, .hero-cta-group', { y: -20, opacity: 0.55, ease: 'none' }, 0);
+            }
+
+            // Smooth blur-to-crisp narrative beats
             blurBeats.forEach((beat) => {
                 window.ScrollTrigger.create({
                     trigger: beat,
@@ -768,6 +1062,7 @@
                 });
             });
 
+            // Editorial letter reveal
             if (letterSection) {
                 window.ScrollTrigger.create({
                     trigger: letterSection,
@@ -775,7 +1070,7 @@
                     once: true,
                     onEnter: () => {
                         revealLines.forEach((el, idx) => {
-                            setTimeout(() => el.classList.add('shown'), 70 + idx * 120);
+                            setTimeout(() => el.classList.add('shown'), 60 + idx * 115);
                         });
                     }
                 });
@@ -783,6 +1078,26 @@
                     revealLines.forEach((el) => el.classList.add('shown'));
                 });
             }
+
+            // Gentle GPU chapter entrances for Timeline sections
+            const chapters = document.querySelectorAll('.lg-chapter-head');
+            chapters.forEach((head) => {
+                window.gsap.fromTo(
+                    head,
+                    { y: 18, opacity: 0.15 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.72,
+                        ease: 'power3.out',
+                        scrollTrigger: {
+                            trigger: head,
+                            start: 'top 90%',
+                            once: true
+                        }
+                    }
+                );
+            });
         } else if ('IntersectionObserver' in window) {
             const beatObserver = new IntersectionObserver(
                 (entries) => {
@@ -842,7 +1157,7 @@
     }
 
     /* ======================================================================
-       8. 3D HEART KEEPSAKE STUDIO (6 PBR FINISHES) & "THẢ TIM CHO HÓI 💛"
+       10. 3D HEART KEEPSAKE STUDIO (6 PBR FINISHES) & "THẢ TIM CHO HÓI 💛"
        ====================================================================== */
     function initHeartStudioAndLove() {
         const keepsakeStage = document.getElementById('keepsake-stage');
@@ -851,7 +1166,6 @@
         const heartCounter = document.getElementById('heart-counter');
         const milestoneToast = document.getElementById('milestone-toast');
 
-        // Live 3D PBR Material Switcher
         if (swatchGroup && keepsakeStage) {
             const buttons = Array.from(swatchGroup.querySelectorAll('[data-tint]'));
             buttons.forEach((btn) => {
@@ -895,6 +1209,17 @@
             'Hói yêu Cá Dàng nhất! 🐟💛',
             'Cảm ơn em vì tất cả ✨'
         ];
+
+        function spawnGoldenRipple(originX, originY) {
+            if (prefersReducedMotion()) return;
+            const ripple = document.createElement('div');
+            ripple.className = 'love-ripple';
+            ripple.setAttribute('aria-hidden', 'true');
+            ripple.style.left = `${originX}px`;
+            ripple.style.top = `${originY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 880);
+        }
 
         function spawnHeartFireworks(originX, originY, count) {
             const symbols = ['❤️', '💛', '✨', '🩷', '🤍'];
@@ -978,7 +1303,7 @@
         loveBtn.addEventListener('click', () => {
             loveCount += 1;
 
-            // Trigger juicy Blender 3D Heartbeat squash-and-stretch + 3D sparkle burst!
+            // Fire Blender 3D double-beat elastic spring + twin golden filigree shockwave halo!
             if (window.Valentime3D && typeof window.Valentime3D.pulseHeart === 'function') {
                 window.Valentime3D.pulseHeart('both');
             }
@@ -987,6 +1312,7 @@
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
 
+            spawnGoldenRipple(cx, cy);
             spawnHeartFireworks(cx, cy, 16);
             spawnSweetNote(cx, cy);
 
@@ -1002,7 +1328,7 @@
     }
 
     /* ======================================================================
-       9. CHRONOLOGICAL TIMELINE GALLERY INITIALIZATION (window.LetterGallery)
+       11. CHRONOLOGICAL TIMELINE GALLERY INITIALIZATION
        ====================================================================== */
     function initGallery() {
         if (!window.LetterGallery || typeof window.LetterGallery.init !== 'function') return;
@@ -1023,6 +1349,7 @@
         syncPhotoTotalLabels();
         initPreloader();
         init3DOrchestration();
+        initMagneticCursor();
         initCursorGlowButtons();
         renderCameoRail();
         initTapSparkles();

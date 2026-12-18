@@ -36,6 +36,14 @@
     <!-- Canvas WebGL 3D cánh hoa hồng nhung bay (Three.js, fallback 2D nếu không có WebGL) -->
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
+    <!-- Con trỏ từ tính tối giản (chỉ hiện trên Desktop chuột tinh) -->
+    <div id="magnetic-cursor" class="magnetic-cursor" aria-hidden="true">
+        <div id="magnetic-cursor-ring" class="magnetic-cursor__ring">
+            <span id="magnetic-cursor-label" class="magnetic-cursor__label"></span>
+        </div>
+        <div id="magnetic-cursor-dot" class="magnetic-cursor__dot"></div>
+    </div>
+
     <!-- Thông báo kỷ niệm 19 trái tim -->
     <div id="milestone-toast" class="milestone-toast" role="status" aria-live="polite" title="Chạm để đóng">
         <span aria-hidden="true">✨</span>
@@ -131,9 +139,9 @@
                 </div>
 
                 <!-- Sân khấu 3D Three.js PBR: Trái tim điêu khắc + Vòng vàng Baroque + Ngọc trai bay -->
-                <div id="hero-portal" class="hero-portal-wrap" role="button" tabindex="0" aria-label="Chạm để bắt đầu hành trình 19/12">
+                <div id="hero-portal" class="hero-portal-wrap" role="region" aria-label="Trái tim 3D kỷ niệm 19/12 — kéo để xoay 360 độ">
                     <div id="hero-portal-card" class="hero-portal-card">
-                        <canvas id="hero-3d-canvas" class="portal-3d-canvas" aria-hidden="true"></canvas>
+                        <canvas id="hero-3d-canvas" class="portal-3d-canvas" data-cursor="XOAY" aria-hidden="true"></canvas>
 
                         <!-- Fallback SVG nhẹ chỉ hiện nếu trình duyệt tắt WebGL -->
                         <svg class="portal-fallback-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -342,7 +350,7 @@
 
             <div id="keepsake-stage" class="keepsake-stage">
                 <div id="keepsake-portal" class="keepsake-portal">
-                    <canvas id="keepsake-3d-canvas" class="portal-3d-canvas" aria-hidden="true"></canvas>
+                    <canvas id="keepsake-3d-canvas" class="portal-3d-canvas" data-cursor="XOAY" aria-hidden="true"></canvas>
 
                     <!-- Fallback SVG nhẹ chỉ hiện khi WebGL không khả dụng -->
                     <svg class="portal-fallback-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -356,6 +364,11 @@
                         <path d="M110 176 C 105 172, 46 130, 46 84 C 46 58, 66 42, 87 42 C 99 42, 106 49, 110 58 C 114 49, 121 42, 133 42 C 154 42, 174 58, 174 84 C 174 130, 115 172, 110 176 Z" fill="url(#fbStudioHeartGrad)"/>
                     </svg>
                 </div>
+
+                <p class="keepsake-drag-cue">
+                    <span class="keepsake-drag-cue__icon" aria-hidden="true">↔</span>
+                    <span>Kéo xoay trái tim 360° • Chọn chất liệu</span>
+                </p>
 
                 <!-- 6 chất liệu Blender 3D PBR kết nối trực tiếp window.Valentime3D.setMaterial(...) -->
                 <div id="tint-swatches" class="tint-swatches" role="group" aria-label="Chọn chất liệu trái tim 3D">
@@ -542,7 +555,8 @@
         </div>
     </aside>
 
-    <!-- Local Vendor Libraries (GSAP + ScrollTrigger, zero CDN dependency) -->
+    <!-- Local Vendor Libraries (Lenis + GSAP + ScrollTrigger, zero CDN dependency) -->
+    <script src="./vendor/lenis.min.js"></script>
     <script src="./vendor/gsap.min.js"></script>
     <script src="./vendor/ScrollTrigger.min.js"></script>
     <!-- Blender-lit Three.js PBR 3D Engine -->

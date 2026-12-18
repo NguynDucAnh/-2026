@@ -1,17 +1,16 @@
 /* ==========================================================================
    Gửi Cá Dàng của ck — 19/12
-   Blender Studio-Lit Three.js WebGL PBR 3D Engine (window.Valentime3D)
-   - Local Three.js 0.170.0 + RoomEnvironment PMREM softbox reflections
-   - Sculpted high-resolution organic 3D Heart + Kintsugi 24K gold veins
-   - Ornate 3D Baroque Golden Oval Halo Frame + Crown Ruby + Orbiting Pearls
-   - 6 Live-Morphing Blender PBR MeshPhysicalMaterial Presets
-   - Juicy 3D Heartbeat + 3D Golden Sparkle Burst on pulseHeart()
-   - Instanced 3D Curved Velvet Rose Petals + Pearl Dust Ambient Canvas
-   - IntersectionObserver visibility gating + document.hidden pause + graceful fallback
+   Blender Cycles Studio-Lit Three.js WebGL PBR 3D Engine (window.Valentime3D)
+   - Handcrafted 3-Softbox Warm Studio Cyclorama HDRI via PMREMGenerator
+   - Sculpted plush Cycles-grade 3D Heart + Procedural PBR maps + SSS Fresnel Glow
+   - Fluted 24K Brushed-Gold Baroque Oval Halo + Filigree Crown + Ruby + Pearls
+   - True Critically Damped 120Hz Spring-Damper Physics + 360° Drag-to-Spin Inertia
+   - Zero-stutter Shader Precompilation + 550ms Smooth PBR Material Morphing
+   - Upgraded pulseHeart(): Elastic Double-Beat + Expanding 3D Golden Shockwave Ring + Swirling Micro-Hearts
+   - Wind-Reactive Cupped 3D Translucent Velvet Rose Petals + Pointer Vortex
    ========================================================================== */
 
 import * as THREE from './vendor/three.module.min.js';
-import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const PRESET_ALIASES = {
     pearl: 'pearl',
@@ -26,146 +25,158 @@ const PRESET_ALIASES = {
 
 const MATERIAL_PRESETS = {
     pearl: {
-        color: 0xfcf2e8,
+        color: 0xfdf3ea,
         metalness: 0.08,
-        roughness: 0.14,
+        roughness: 0.13,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        iridescence: 0.72,
+        clearcoatRoughness: 0.055,
+        iridescence: 0.78,
         iridescenceIOR: 1.35,
-        sheen: 0.55,
+        sheen: 0.58,
         sheenColor: 0xffe4cf,
         sheenRoughness: 0.34,
         transmission: 0.0,
-        thickness: 0.4,
-        ior: 1.48,
+        thickness: 0.45,
+        ior: 1.5,
         attenuationColor: 0xfff0e4,
-        emissive: 0x26170e,
-        emissiveIntensity: 0.06,
+        emissive: 0x2a1a12,
+        emissiveIntensity: 0.05,
         envMapIntensity: 1.35,
-        coreColor: 0xfff5ec,
+        sssColor: 0xffd2be,
+        sssIntensity: 0.36,
+        coreColor: 0xfff6ee,
         coreOpacity: 0.0,
-        veinColor: 0xe6be68,
-        rimColor: 0xffd2dc,
+        veinColor: 0xe9c26d,
+        rimColor: 0xffd5de,
         bounceColor: 0xda0000
     },
     velvet: {
-        color: 0xb50516,
+        color: 0xb20415,
         metalness: 0.02,
-        roughness: 0.62,
-        clearcoat: 0.22,
-        clearcoatRoughness: 0.42,
+        roughness: 0.6,
+        clearcoat: 0.2,
+        clearcoatRoughness: 0.44,
         iridescence: 0.06,
         iridescenceIOR: 1.3,
         sheen: 1.0,
-        sheenColor: 0xff5c6c,
-        sheenRoughness: 0.45,
+        sheenColor: 0xff5a6d,
+        sheenRoughness: 0.42,
         transmission: 0.0,
-        thickness: 0.3,
-        ior: 1.42,
+        thickness: 0.35,
+        ior: 1.44,
         attenuationColor: 0xc80818,
         emissive: 0x420008,
-        emissiveIntensity: 0.2,
+        emissiveIntensity: 0.18,
         envMapIntensity: 0.82,
+        sssColor: 0xff3b52,
+        sssIntensity: 0.48,
         coreColor: 0xd40618,
         coreOpacity: 0.0,
-        veinColor: 0xf4cf78,
-        rimColor: 0xff8a9a,
+        veinColor: 0xf6d37e,
+        rimColor: 0xff8a9c,
         bounceColor: 0xff1e34
     },
     gold: {
-        color: 0xf0c46c,
-        metalness: 0.94,
-        roughness: 0.18,
-        clearcoat: 0.62,
-        clearcoatRoughness: 0.1,
-        iridescence: 0.14,
-        iridescenceIOR: 1.4,
-        sheen: 0.12,
+        color: 0xf2c66d,
+        metalness: 0.95,
+        roughness: 0.16,
+        clearcoat: 0.68,
+        clearcoatRoughness: 0.09,
+        iridescence: 0.16,
+        iridescenceIOR: 1.42,
+        sheen: 0.14,
         sheenColor: 0xfff3cc,
-        sheenRoughness: 0.28,
+        sheenRoughness: 0.26,
         transmission: 0.0,
-        thickness: 0.2,
-        ior: 1.5,
+        thickness: 0.25,
+        ior: 1.52,
         attenuationColor: 0xf7d589,
         emissive: 0x3b2304,
-        emissiveIntensity: 0.1,
+        emissiveIntensity: 0.08,
         envMapIntensity: 1.55,
+        sssColor: 0xffe09c,
+        sssIntensity: 0.24,
         coreColor: 0xffdf99,
         coreOpacity: 0.0,
-        veinColor: 0xfff4d6,
-        rimColor: 0xffe6ba,
+        veinColor: 0xfff6dc,
+        rimColor: 0xffe8bc,
         bounceColor: 0xd88820
     },
     rose: {
-        color: 0xf7a6d4,
-        metalness: 0.03,
-        roughness: 0.12,
+        color: 0xf8a8d6,
+        metalness: 0.02,
+        roughness: 0.11,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        iridescence: 0.55,
-        iridescenceIOR: 1.45,
-        sheen: 0.35,
-        sheenColor: 0xffe0f2,
-        sheenRoughness: 0.28,
+        clearcoatRoughness: 0.05,
+        iridescence: 0.58,
+        iridescenceIOR: 1.46,
+        sheen: 0.36,
+        sheenColor: 0xffe2f4,
+        sheenRoughness: 0.26,
         transmission: 0.45,
-        thickness: 1.2,
+        thickness: 1.25,
         ior: 1.54,
         attenuationColor: 0xffbfe4,
         emissive: 0xd968a8,
-        emissiveIntensity: 0.24,
-        envMapIntensity: 1.42,
-        coreColor: 0xffc6e8,
+        emissiveIntensity: 0.2,
+        envMapIntensity: 1.45,
+        sssColor: 0xff9cd8,
+        sssIntensity: 0.56,
+        coreColor: 0xffc8ea,
         coreOpacity: 0.72,
-        veinColor: 0xfff0f8,
-        rimColor: 0xffc4ec,
+        veinColor: 0xfff2fa,
+        rimColor: 0xffc6ee,
         bounceColor: 0xf062b0
     },
     coral: {
-        color: 0xff9d7e,
-        metalness: 0.05,
-        roughness: 0.22,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.14,
-        iridescence: 0.35,
-        iridescenceIOR: 1.32,
-        sheen: 0.46,
+        color: 0xff9b7a,
+        metalness: 0.04,
+        roughness: 0.2,
+        clearcoat: 0.88,
+        clearcoatRoughness: 0.12,
+        iridescence: 0.38,
+        iridescenceIOR: 1.33,
+        sheen: 0.48,
         sheenColor: 0xffd7c4,
-        sheenRoughness: 0.34,
+        sheenRoughness: 0.32,
         transmission: 0.0,
-        thickness: 0.4,
+        thickness: 0.45,
         ior: 1.48,
         attenuationColor: 0xffb399,
-        emissive: 0x621e10,
-        emissiveIntensity: 0.16,
-        envMapIntensity: 1.2,
+        emissive: 0x5c1c0f,
+        emissiveIntensity: 0.14,
+        envMapIntensity: 1.22,
+        sssColor: 0xff8462,
+        sssIntensity: 0.48,
         coreColor: 0xffb99e,
         coreOpacity: 0.0,
-        veinColor: 0xffe9c2,
-        rimColor: 0xffccb8,
+        veinColor: 0xffebca,
+        rimColor: 0xffceb8,
         bounceColor: 0xf0583c
     },
     jade: {
-        color: 0x8fe8c7,
-        metalness: 0.04,
-        roughness: 0.16,
+        color: 0x8de8c6,
+        metalness: 0.03,
+        roughness: 0.15,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
-        iridescence: 0.45,
-        iridescenceIOR: 1.42,
-        sheen: 0.32,
+        clearcoatRoughness: 0.07,
+        iridescence: 0.48,
+        iridescenceIOR: 1.43,
+        sheen: 0.34,
         sheenColor: 0xdcfff2,
-        sheenRoughness: 0.3,
-        transmission: 0.35,
-        thickness: 1.1,
+        sheenRoughness: 0.28,
+        transmission: 0.36,
+        thickness: 1.15,
         ior: 1.62,
         attenuationColor: 0x76e0b8,
-        emissive: 0x3aa880,
-        emissiveIntensity: 0.22,
-        envMapIntensity: 1.38,
-        coreColor: 0xb8ffe4,
+        emissive: 0x38a67e,
+        emissiveIntensity: 0.2,
+        envMapIntensity: 1.4,
+        sssColor: 0x7effcf,
+        sssIntensity: 0.52,
+        coreColor: 0xbaffe6,
         coreOpacity: 0.68,
-        veinColor: 0xf6e6b8,
+        veinColor: 0xf7e7b8,
         rimColor: 0xc2ffe8,
         bounceColor: 0x2ec492
     }
@@ -205,10 +216,255 @@ function lerp(a, b, t) {
     return a + (b - a) * t;
 }
 
+function easeOutCubic(t) {
+    const inv = 1 - clamp(t, 0, 1);
+    return 1 - inv * inv * inv;
+}
+
 /* ==========================================================================
-   PROCEDURAL MICRO-SURFACE TEXTURE (Silky Tactile Studio Finish)
+   CRITICALLY DAMPED SPRING-DAMPER (Frame-Rate Independent 60Hz / 120Hz+)
+   Implicit analytical integration — unconditionally stable for any dt
    ========================================================================== */
-function createMicroGrainTexture() {
+function createSpring(initial = 0) {
+    return { x: initial, v: 0 };
+}
+
+function stepSpring(spring, target, omega, dt) {
+    const f = 1.0 + 2.0 * dt * omega;
+    const oo = omega * omega;
+    const hoo = dt * oo;
+    const hhoo = dt * hoo;
+    const detInv = 1.0 / (f + hhoo);
+    const detX = f * spring.x + dt * spring.v + hhoo * target;
+    const detV = spring.v + hoo * (target - spring.x);
+    spring.x = detX * detInv;
+    spring.v = detV * detInv;
+    return spring.x;
+}
+
+function wrapAngleNearZero(angle) {
+    const twoPi = Math.PI * 2;
+    let a = ((angle + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+    return a;
+}
+
+/* ==========================================================================
+   CUSTOM BLENDER CYCLES 3-SOFTBOX STUDIO CYCLORAMA HDRI (PMREMGenerator)
+   Warm champagne overhead softbox, rosy blush left bounce, cool pearl right
+   fill, crisp golden rim strip, and warm alabaster cyclorama gradient dome
+   ========================================================================== */
+function createBlenderStudioEnvironment(renderer, blurSigma = 0.03) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    const envScene = new THREE.Scene();
+
+    // 1. Studio cyclorama dome with authentic Blender Cycles negative-fill contrast
+    // (deep warm studio flags between bright softboxes create dramatic metallic & ceramic shading!)
+    const domeGeo = new THREE.SphereGeometry(28, 32, 24);
+    const pos = domeGeo.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const cFloor = new THREE.Color(0x523e38);
+    const cHorizon = new THREE.Color(0x7c6862);
+    const cZenith = new THREE.Color(0x302726);
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < pos.count; i++) {
+        const ny = clamp(pos.getY(i) / 28, -1, 1);
+        if (ny < 0) {
+            tmpCol.copy(cHorizon).lerp(cFloor, Math.pow(-ny, 0.65));
+        } else {
+            tmpCol.copy(cHorizon).lerp(cZenith, Math.pow(ny, 0.72));
+        }
+        colors[i * 3] = tmpCol.r;
+        colors[i * 3 + 1] = tmpCol.g;
+        colors[i * 3 + 2] = tmpCol.b;
+    }
+    domeGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const domeMat = new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        side: THREE.BackSide
+    });
+    envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+    // Helper for softbox studio light panels with realistic feathered diffuser edge
+    const softboxCanvas = document.createElement('canvas');
+    softboxCanvas.width = 128;
+    softboxCanvas.height = 128;
+    const sCtx = softboxCanvas.getContext('2d');
+    if (sCtx) {
+        const g = sCtx.createRadialGradient(64, 64, 14, 64, 64, 64);
+        g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+        g.addColorStop(0.62, 'rgba(255,255,255,0.92)');
+        g.addColorStop(0.86, 'rgba(255,255,255,0.32)');
+        g.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+        sCtx.fillStyle = g;
+        sCtx.fillRect(0, 0, 128, 128);
+    }
+    const softboxAlpha = new THREE.CanvasTexture(softboxCanvas);
+    const panelGeo = new THREE.PlaneGeometry(1, 1);
+
+    const addSoftbox = (hex, intensity, position, scale) => {
+        const mat = new THREE.MeshBasicMaterial({
+            color: new THREE.Color(hex).multiplyScalar(intensity),
+            alphaMap: softboxAlpha,
+            transparent: true,
+            side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(panelGeo, mat);
+        mesh.position.set(position[0], position[1], position[2]);
+        mesh.scale.set(scale[0], scale[1], 1);
+        mesh.lookAt(0, 0, 0);
+        envScene.add(mesh);
+    };
+
+    // Giant overhead warm champagne key softbox (#fff6e8)
+    addSoftbox(0xfff6e8, 3.6, [-2.4, 12.2, 7.6], [11.5, 6.2]);
+    // Crisp specular catchlight window for glossy porcelain & liquid gold sparkle
+    addSoftbox(0xffffff, 5.8, [-4.2, 8.6, 10.6], [3.2, 2.4]);
+    // Rosy blush left cyclorama bounce (#ffd8df)
+    addSoftbox(0xffd8df, 2.4, [-13.2, 2.4, 5.0], [7.2, 9.6]);
+    // Cool alabaster-pearl right fill (#e6eeff)
+    addSoftbox(0xe6eeff, 2.2, [13.2, 3.2, 5.2], [7.2, 9.2]);
+    // Crisp golden rim strip behind-left (#ffe0a3)
+    addSoftbox(0xffe0a3, 4.8, [-6.5, 5.8, -11.5], [2.6, 11.0]);
+    // Warm champagne back-right edge kicker
+    addSoftbox(0xffe8cc, 3.0, [7.8, -1.8, -10.5], [4.0, 8.5]);
+    // Soft warm studio bounce floor reflector
+    addSoftbox(0xf0d2c8, 1.25, [0.0, -11.5, 2.5], [13.0, 11.0]);
+
+    const envRT = pmrem.fromScene(envScene, blurSigma);
+
+    // Clean disposal of temporary studio geometry/materials
+    envScene.traverse((obj) => {
+        if (obj.isMesh) {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) obj.material.dispose();
+        }
+    });
+    softboxAlpha.dispose();
+    pmrem.dispose();
+
+    return envRT;
+}
+
+/* ==========================================================================
+   PROCEDURAL PBR CANVAS TEXTURES (Cached once at startup)
+   1. Heart porcelain/pearl micro-grain bump + satin roughness map
+   2. Anisotropic brushed-gold bump + roughness map
+   3. Translucent crimson velvet rose petal botanical vein texture
+   ========================================================================== */
+function createHeartPBRMaps() {
+    const size = 256;
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = size;
+    bumpCanvas.height = size;
+    const bCtx = bumpCanvas.getContext('2d');
+
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = size;
+    roughCanvas.height = size;
+    const rCtx = roughCanvas.getContext('2d');
+
+    if (!bCtx || !rCtx) return { bumpMap: null, roughnessMap: null };
+
+    const bImg = bCtx.createImageData(size, size);
+    const rImg = rCtx.createImageData(size, size);
+    const bData = bImg.data;
+    const rData = rImg.data;
+
+    for (let y = 0; y < size; y++) {
+        const ny = (y / size) * Math.PI * 2;
+        for (let x = 0; x < size; x++) {
+            const nx = (x / size) * Math.PI * 2;
+            const silk =
+                Math.sin(nx * 5 + Math.cos(ny * 4)) * 0.34 +
+                Math.cos(ny * 6 - Math.sin(nx * 5)) * 0.32 +
+                Math.sin((nx + ny) * 10) * 0.16;
+            const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+            const grain = (hash - Math.floor(hash) - 0.5) * 0.22;
+
+            const idx = (y * size + x) * 4;
+            const bVal = clamp(Math.round(128 + (silk + grain) * 38), 0, 255);
+            bData[idx] = bVal;
+            bData[idx + 1] = bVal;
+            bData[idx + 2] = bVal;
+            bData[idx + 3] = 255;
+
+            // Keep roughness modulation subtle (234..255) so preset scalar roughness stays exact
+            const rVal = clamp(Math.round(244 + (silk * 0.5 + grain) * 16), 226, 255);
+            rData[idx] = rVal;
+            rData[idx + 1] = rVal;
+            rData[idx + 2] = rVal;
+            rData[idx + 3] = 255;
+        }
+    }
+    bCtx.putImageData(bImg, 0, 0);
+    rCtx.putImageData(rImg, 0, 0);
+
+    const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+    bumpMap.wrapS = THREE.RepeatWrapping;
+    bumpMap.wrapT = THREE.RepeatWrapping;
+    bumpMap.repeat.set(3, 3);
+
+    const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+    roughnessMap.wrapS = THREE.RepeatWrapping;
+    roughnessMap.wrapT = THREE.RepeatWrapping;
+    roughnessMap.repeat.set(3, 3);
+
+    return { bumpMap, roughnessMap };
+}
+
+function createBrushedGoldMaps() {
+    const w = 512;
+    const h = 128;
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = w;
+    bumpCanvas.height = h;
+    const bCtx = bumpCanvas.getContext('2d');
+
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = w;
+    roughCanvas.height = h;
+    const rCtx = roughCanvas.getContext('2d');
+
+    if (!bCtx || !rCtx) return { bumpMap: null, roughnessMap: null };
+
+    // Anisotropic circumferential metal brushing streaks
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, w, h);
+    rCtx.fillStyle = '#ebebeb';
+    rCtx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 420; i++) {
+        const y = (i * 0.6180339887 % 1) * h;
+        const hash = Math.sin(i * 91.7 + 13.3) * 43758.5453;
+        const frac = hash - Math.floor(hash);
+        const shade = Math.round(108 + frac * 44);
+        const rShade = Math.round(220 + frac * 35);
+        const alpha = 0.14 + frac * 0.22;
+
+        bCtx.fillStyle = `rgba(${shade},${shade},${shade},${alpha})`;
+        bCtx.fillRect(0, y, w, 1 + (i % 2));
+
+        rCtx.fillStyle = `rgba(${rShade},${rShade},${rShade},${alpha * 0.85})`;
+        rCtx.fillRect(0, y, w, 1);
+    }
+
+    const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+    bumpMap.wrapS = THREE.RepeatWrapping;
+    bumpMap.wrapT = THREE.RepeatWrapping;
+    bumpMap.repeat.set(6, 2);
+
+    const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+    roughnessMap.wrapS = THREE.RepeatWrapping;
+    roughnessMap.wrapT = THREE.RepeatWrapping;
+    roughnessMap.repeat.set(6, 2);
+
+    return { bumpMap, roughnessMap };
+}
+
+function createPetalTexture() {
     const size = 256;
     const canvas = document.createElement('canvas');
     canvas.width = size;
@@ -216,57 +472,116 @@ function createMicroGrainTexture() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    const img = ctx.createImageData(size, size);
-    const data = img.data;
-    // Deterministic smooth soft-grain noise for realistic PBR micro-specular breakup
-    for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-            const nx = (x / size) * Math.PI * 2;
-            const ny = (y / size) * Math.PI * 2;
-            const wave =
-                Math.sin(nx * 6 + Math.cos(ny * 4)) * 0.35 +
-                Math.cos(ny * 7 - Math.sin(nx * 5)) * 0.35 +
-                Math.sin((nx + ny) * 11) * 0.18;
-            const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-            const grain = (hash - Math.floor(hash) - 0.5) * 0.24;
-            const val = clamp(Math.round(128 + (wave + grain) * 42), 0, 255);
-            const idx = (y * size + x) * 4;
-            data[idx] = val;
-            data[idx + 1] = val;
-            data[idx + 2] = val;
-            data[idx + 3] = 255;
-        }
+    // Deep ruby stem base -> velvety couture crimson -> luminous translucent rose tip
+    const grad = ctx.createLinearGradient(0, size, 0, 0);
+    grad.addColorStop(0.0, '#5a000b');
+    grad.addColorStop(0.24, '#9c0314');
+    grad.addColorStop(0.62, '#d40a1e');
+    grad.addColorStop(0.88, '#f03e56');
+    grad.addColorStop(1.0, '#ff7d90');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle botanical veins fanning gracefully from base to rim
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = -5; i <= 5; i++) {
+        const spread = i / 5;
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5 + spread * 14, size * 0.98);
+        ctx.bezierCurveTo(
+            size * 0.5 + spread * 46,
+            size * 0.68,
+            size * 0.5 + spread * 88,
+            size * 0.36,
+            size * 0.5 + spread * 112,
+            size * 0.04
+        );
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(92, 0, 14, 0.16)' : 'rgba(255, 168, 182, 0.14)';
+        ctx.lineWidth = i === 0 ? 2.2 : 1.4;
+        ctx.stroke();
     }
-    ctx.putImageData(img, 0, 0);
+    ctx.restore();
+
+    // Soft radial translucent highlight near petal edges
+    const rimGrad = ctx.createRadialGradient(size * 0.5, size * 0.52, size * 0.15, size * 0.5, size * 0.45, size * 0.58);
+    rimGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.0)');
+    rimGrad.addColorStop(0.75, 'rgba(255, 190, 200, 0.08)');
+    rimGrad.addColorStop(1.0, 'rgba(255, 218, 224, 0.24)');
+    ctx.fillStyle = rimGrad;
+    ctx.fillRect(0, 0, size, size);
 
     const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(3, 3);
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     return tex;
 }
 
 /* ==========================================================================
-   SCULPTED BLENDER-STYLE ORGANIC 3D HEART GEOMETRY
-   High-res smooth parametric cushion-puffed surface with zero pole pinching
-   and stitched seam normals
+   FAKE SUBSURFACE SCATTERING (SSS) & WARM FRESNEL RADIANCE SHADER HOOK
+   Injected cleanly right before ACESFilmic tonemapping in linear space
+   ========================================================================== */
+function injectSSSShader(material, initialColor, initialIntensity) {
+    const uniforms = {
+        uSSSColor: { value: new THREE.Color(initialColor) },
+        uSSSIntensity: { value: initialIntensity },
+        uPulseGlow: { value: 0.0 }
+    };
+
+    material.userData.sssUniforms = uniforms;
+    material.customProgramCacheKey = () => 'valentime-cycles-sss-v2';
+
+    material.onBeforeCompile = (shader) => {
+        shader.uniforms.uSSSColor = uniforms.uSSSColor;
+        shader.uniforms.uSSSIntensity = uniforms.uSSSIntensity;
+        shader.uniforms.uPulseGlow = uniforms.uPulseGlow;
+
+        shader.fragmentShader = shader.fragmentShader
+            .replace(
+                '#include <common>',
+                `#include <common>
+                uniform vec3 uSSSColor;
+                uniform float uSSSIntensity;
+                uniform float uPulseGlow;`
+            )
+            .replace(
+                '#include <tonemapping_fragment>',
+                `{
+                    vec3 sssN = normalize( normal );
+                    vec3 sssV = normalize( vViewPosition );
+                    float sssFresnel = pow( 1.0 - clamp( abs( dot( sssN, sssV ) ), 0.0, 1.0 ), 2.45 );
+                    float sssWrap = clamp( dot( sssN, normalize( vec3( 0.42, 0.58, 0.70 ) ) ) * 0.5 + 0.5, 0.0, 1.0 );
+                    float sssBack = clamp( dot( -sssN, normalize( vec3( -0.5, 0.4, -0.75 ) ) ) * 0.5 + 0.5, 0.0, 1.0 );
+                    vec3 sssGlow = uSSSColor * ( sssFresnel * ( 0.48 + 0.34 * sssWrap + 0.28 * sssBack ) * uSSSIntensity + uPulseGlow * ( 0.26 + 0.74 * sssFresnel ) );
+                    gl_FragColor.rgb += sssGlow;
+                }
+                #include <tonemapping_fragment>`
+            );
+    };
+
+    return uniforms;
+}
+
+/* ==========================================================================
+   SCULPTED CYCLES-GRADE LUXURY JEWELRY 3D HEART GEOMETRY
+   Plumper, fuller shoulders & soft rounded bottom tip (zero pinched tip!)
+   with strictly outward analytical normals & zero seam
    ========================================================================== */
 function evaluateHeartPoint(u, v, out) {
     const su = Math.sin(u);
     const cu = Math.cos(u);
 
-    // Lush sculptural Valentine heart silhouette (softened tangent at cleft & bottom tip)
-    const rawX = 15.2 * su * su * su + 1.35 * su;
+    // Fuller luxury jewelry heart silhouette — softer, rounder bottom tip & lush lobes
+    const rawX = 14.85 * su * su * su + 1.9 * su;
     const rawY =
-        13.1 * cu -
-        4.25 * Math.cos(2 * u) -
-        1.45 * Math.cos(3 * u) -
-        0.55 * Math.cos(4 * u);
+        13.05 * cu -
+        3.95 * Math.cos(2 * u) -
+        1.12 * Math.cos(3 * u) -
+        0.32 * Math.cos(4 * u);
 
     const hx = rawX / 16.0;
-    const hy = (rawY + 2.15) / 16.0;
-    const cy = -0.06;
+    const hy = (rawY + 1.95) / 16.0;
+    const cy = -0.05;
 
     const cv = Math.cos(v); // 0 at front/back poles, 1 at outer rim
     const sv = Math.sin(v); // -1 back center, +1 front center
@@ -276,21 +591,20 @@ function evaluateHeartPoint(u, v, out) {
     const x = hx * cv;
     const y = cy + (hy - cy) * cv;
 
-    // Ultra-smooth Blender Subsurf cushion fullness:
-    // Zero sharp crease down center; gentle plumpness over upper lobes and soft taper toward tip
+    // Lush Blender Subsurf cushion volume — fuller upper lobes, graceful soft taper at tip
     const upperFullness = 0.5 + 0.5 * cu;
     const tipSoftTaper = Math.pow(0.5 - 0.5 * cu, 2.0);
-    const baseDepth = 0.58;
-    const localDepth = baseDepth * (1.0 + s4 * (0.10 * upperFullness - 0.14 * tipSoftTaper));
+    const baseDepth = 0.62;
+    const localDepth = baseDepth * (1.0 + s4 * (0.11 * upperFullness - 0.12 * tipSoftTaper));
 
-    // Pillowed cushion dome: C^infinity smooth everywhere, lush rounded shoulders
-    const z = localDepth * sv * (1.0 + 0.22 * s2);
+    // Pillowed cushion profile: C^infinity smooth everywhere, sculptural from all 360° angles
+    const z = localDepth * sv * (1.0 + 0.25 * s2);
 
     out.set(x, y, z);
     return out;
 }
 
-function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
+function createSculptedHeartGeometry(uSegs = 136, vSegs = 60) {
     const geom = new THREE.BufferGeometry();
     const cols = uSegs + 1;
     const rows = vSegs + 1;
@@ -306,8 +620,8 @@ function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
     const pNeg = new THREE.Vector3();
     const n = new THREE.Vector3();
 
-    const epsU = 0.0025;
-    const epsV = 0.0025;
+    const epsU = 0.0022;
+    const epsV = 0.0022;
 
     let ptr3 = 0;
     let ptr2 = 0;
@@ -327,7 +641,6 @@ function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
             positions[ptr3 + 1] = p.y;
             positions[ptr3 + 2] = p.z;
 
-            // Analytical finite-difference normal guarantees zero seam at u=0/2pi and smooth poles
             if (isBackPole) {
                 n.set(0, 0, -1);
             } else if (isFrontPole) {
@@ -343,8 +656,7 @@ function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
                 evaluateHeartPoint(u, vMinus, pNeg);
                 pv.sub(pNeg);
 
-                // Orientation: u goes clockwise on XY (+x -> -y -> -x -> +y) and v goes -z -> +z,
-                // so pv x pu points strictly OUTWARD everywhere on the closed 3D heart!
+                // Strictly outward normal: pv x pu
                 n.crossVectors(pv, pu);
                 if (n.lengthSq() < 1e-12) {
                     n.set(p.x, p.y, p.z).normalize();
@@ -357,9 +669,8 @@ function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
             normals[ptr3 + 1] = n.y;
             normals[ptr3 + 2] = n.z;
 
-            // Clean planar-front UVs so micro-grain maps smoothly without pole swirl
-            uvs[ptr2] = p.x * 0.48 + 0.5;
-            uvs[ptr2 + 1] = p.y * 0.5 + 0.5;
+            uvs[ptr2] = p.x * 0.46 + 0.5;
+            uvs[ptr2 + 1] = p.y * 0.48 + 0.5;
 
             ptr3 += 3;
             ptr2 += 2;
@@ -374,13 +685,8 @@ function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
             const c = (iv + 1) * cols + iu;
             const d = c + 1;
 
-            // Counter-clockwise outward winding matching pv x pu
-            if (iv > 0) {
-                indices.push(a, c, b);
-            }
-            if (iv < vSegs - 1) {
-                indices.push(b, c, d);
-            }
+            if (iv > 0) indices.push(a, c, b);
+            if (iv < vSegs - 1) indices.push(b, c, d);
         }
     }
 
@@ -393,7 +699,7 @@ function createSculptedHeartGeometry(uSegs = 128, vSegs = 56) {
 }
 
 /* ==========================================================================
-   DELICATE 3D KINTSUGI GOLD VEINS HUGGING THE SCULPTED HEART SURFACE
+   DELICATE 3D BRUSHED-GOLD KINTSUGI VEINS HUGGING FRONT & BACK OF HEART
    ========================================================================== */
 function createKintsugiVeinsGroup(goldMat, rubyMat) {
     const group = new THREE.Group();
@@ -405,55 +711,53 @@ function createKintsugiVeinsGroup(goldMat, rubyMat) {
             const [u, v] = uvPath[i];
             evaluateHeartPoint(u, v, tmp);
             const signZ = tmp.z >= 0 ? 1 : -1;
-            pts.push(new THREE.Vector3(tmp.x * 1.006, tmp.y * 1.006, tmp.z + signZ * zOffset));
+            pts.push(new THREE.Vector3(tmp.x * 1.005, tmp.y * 1.005, tmp.z + signZ * zOffset));
         }
         const curve = new THREE.CatmullRomCurve3(pts);
-        const geo = new THREE.TubeGeometry(curve, 48, radius, 8, false);
+        const geo = new THREE.TubeGeometry(curve, 52, radius, 10, false);
         return new THREE.Mesh(geo, goldMat);
     };
 
-    // Organic asymmetric Kintsugi gold hairline sweeping diagonally from upper-left shoulder
-    // gently across the lush convex heart dome toward the lower-right curve
+    // Graceful asymmetric Kintsugi vein sweeping across convex front dome
     const frontMainPath = [
-        [Math.PI * 1.58, 0.34],
-        [Math.PI * 1.62, 0.68],
-        [Math.PI * 1.56, 1.05],
-        [Math.PI * 1.48, 1.36],
-        [Math.PI * 0.58, 1.42],
-        [Math.PI * 0.54, 1.06],
+        [Math.PI * 1.56, 0.34],
+        [Math.PI * 1.60, 0.68],
+        [Math.PI * 1.54, 1.04],
+        [Math.PI * 1.46, 1.36],
+        [Math.PI * 0.56, 1.42],
+        [Math.PI * 0.52, 1.06],
         [Math.PI * 0.48, 0.66],
         [Math.PI * 0.44, 0.34]
     ];
 
-    // Delicate descending gold hairline branching gently toward the lower tip
     const frontBranchPath = [
-        [Math.PI * 0.58, 1.42],
-        [Math.PI * 0.88, 1.18],
-        [Math.PI * 0.96, 0.84],
-        [Math.PI * 1.04, 0.52]
+        [Math.PI * 0.56, 1.42],
+        [Math.PI * 0.86, 1.18],
+        [Math.PI * 0.95, 0.84],
+        [Math.PI * 1.02, 0.50]
     ];
 
-    // Matching subtle back Kintsugi vein
+    // Matching sculptural back Kintsugi vein for 360° drag inspection!
     const backPath = [
-        [Math.PI * 0.44, -0.38],
-        [Math.PI * 0.52, -0.88],
-        [Math.PI * 1.52, -1.32],
-        [Math.PI * 1.62, -0.78],
-        [Math.PI * 1.58, -0.38]
+        [Math.PI * 0.44, -0.36],
+        [Math.PI * 0.52, -0.84],
+        [Math.PI * 1.50, -1.32],
+        [Math.PI * 1.60, -0.78],
+        [Math.PI * 1.56, -0.36]
     ];
 
-    group.add(buildSurfaceRibbon(frontMainPath, 0.009, 0.007));
-    group.add(buildSurfaceRibbon(frontBranchPath, 0.007, 0.0065));
-    group.add(buildSurfaceRibbon(backPath, 0.0085, 0.007));
+    group.add(buildSurfaceRibbon(frontMainPath, 0.0085, 0.0065));
+    group.add(buildSurfaceRibbon(frontBranchPath, 0.0065, 0.006));
+    group.add(buildSurfaceRibbon(backPath, 0.008, 0.0065));
 
-    // Tiny refined ruby & gold clasp right at the Kintsugi junction
-    const claspPos = evaluateHeartPoint(Math.PI * 0.58, 1.42, new THREE.Vector3());
-    const claspRing = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0095, 12, 26), goldMat);
+    // Refined bezel-set faceted ruby clasp at Kintsugi junction
+    const claspPos = evaluateHeartPoint(Math.PI * 0.56, 1.42, new THREE.Vector3());
+    const claspRing = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0095, 14, 28), goldMat);
     claspRing.position.set(claspPos.x, claspPos.y, claspPos.z + 0.011);
     group.add(claspRing);
 
-    const claspGem = new THREE.Mesh(new THREE.SphereGeometry(0.028, 20, 16), rubyMat);
-    claspGem.scale.set(1, 1, 0.65);
+    const claspGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.028, 1), rubyMat);
+    claspGem.scale.set(1.0, 1.0, 0.68);
     claspGem.position.set(claspPos.x, claspPos.y, claspPos.z + 0.016);
     group.add(claspGem);
 
@@ -461,14 +765,15 @@ function createKintsugiVeinsGroup(goldMat, rubyMat) {
 }
 
 /* ==========================================================================
-   3D SCULPTED BAROQUE GOLDEN OVAL HALO FRAME + CROWN FINIAL
+   MULTI-BEVEL FLUTED 3D BAROQUE GOLDEN OVAL HALO + FILIGREE CROWN + FROSTED RING
    ========================================================================== */
-function createVariableOvalRingGeometry(rx, ry, baseRadius, radialBoost, uSegs = 120, vSegs = 18) {
+function createFlutedOvalRingGeometry(rx, ry, baseRadius, radialBoost, fluteAmp = 0.08, uSegs = 136, vSegs = 24) {
     const geom = new THREE.BufferGeometry();
     const cols = vSegs + 1;
     const rows = uSegs + 1;
     const positions = new Float32Array(rows * cols * 3);
     const normals = new Float32Array(rows * cols * 3);
+    const uvs = new Float32Array(rows * cols * 2);
     const indices = [];
 
     const center = new THREE.Vector3();
@@ -476,43 +781,50 @@ function createVariableOvalRingGeometry(rx, ry, baseRadius, radialBoost, uSegs =
     const normal2D = new THREE.Vector3();
     const binormal = new THREE.Vector3(0, 0, 1);
 
-    let ptr = 0;
+    let ptr3 = 0;
+    let ptr2 = 0;
     for (let i = 0; i <= uSegs; i++) {
-        const t = (i / uSegs) * Math.PI * 2;
+        const uf = i / uSegs;
+        const t = uf * Math.PI * 2;
         const ct = Math.cos(t);
         const st = Math.sin(t);
 
         center.set(rx * ct, ry * st, 0);
         tangent.set(-rx * st, ry * ct, 0).normalize();
-        // Outward normal in XY plane
         normal2D.set(tangent.y, -tangent.x, 0).normalize();
 
-        // Sculpted Baroque swell at top/bottom crowns + subtle floral ripples
         const crownSwell = Math.pow(Math.abs(st), 4) * radialBoost;
         const sideSwell = Math.pow(Math.abs(ct), 6) * (radialBoost * 0.45);
-        const ripple = Math.sin(t * 16) * (baseRadius * 0.07);
-        const rLocal = baseRadius + crownSwell + sideSwell + ripple;
+        const organicWave = Math.sin(t * 16) * (baseRadius * 0.055);
+        const rBase = baseRadius + crownSwell + sideSwell + organicWave;
 
         for (let j = 0; j <= vSegs; j++) {
-            const phi = (j / vSegs) * Math.PI * 2;
+            const vf = j / vSegs;
+            const phi = vf * Math.PI * 2;
             const cPhi = Math.cos(phi);
             const sPhi = Math.sin(phi);
 
-            // Slightly elliptical cross-section (deeper in Z for sculptural profile)
+            // Multi-bevel triple-reeded Baroque cross-section fluting!
+            const fluting = 1.0 + Math.cos(phi * 3.0) * fluteAmp;
+            const rLocal = rBase * fluting;
+
+            positions[ptr3] = center.x + normal2D.x * (cPhi * rLocal);
+            positions[ptr3 + 1] = center.y + normal2D.y * (cPhi * rLocal);
+            positions[ptr3 + 2] = center.z + sPhi * (rLocal * 1.24);
+
             const nx = normal2D.x * cPhi + binormal.x * sPhi;
             const ny = normal2D.y * cPhi + binormal.y * sPhi;
             const nz = normal2D.z * cPhi + binormal.z * sPhi;
-
-            positions[ptr] = center.x + normal2D.x * (cPhi * rLocal);
-            positions[ptr + 1] = center.y + normal2D.y * (cPhi * rLocal);
-            positions[ptr + 2] = center.z + sPhi * (rLocal * 1.18);
-
             const len = Math.hypot(nx, ny, nz) || 1;
-            normals[ptr] = nx / len;
-            normals[ptr + 1] = ny / len;
-            normals[ptr + 2] = nz / len;
+            normals[ptr3] = nx / len;
+            normals[ptr3 + 1] = ny / len;
+            normals[ptr3 + 2] = nz / len;
 
-            ptr += 3;
+            uvs[ptr2] = uf * 4.0;
+            uvs[ptr2 + 1] = vf;
+
+            ptr3 += 3;
+            ptr2 += 2;
         }
     }
 
@@ -529,124 +841,154 @@ function createVariableOvalRingGeometry(rx, ry, baseRadius, radialBoost, uSegs =
 
     geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     geom.setIndex(indices);
     geom.computeVertexNormals();
     return geom;
 }
 
-function createBaroqueHaloGroup(goldMat, champagneMat, pearlMat, rubyMat) {
+function createBaroqueHaloGroup(goldMat, champagneMat, pearlMat, rubyMat, frostedRingMat) {
     const group = new THREE.Group();
-    const rx = 1.38;
-    const ry = 1.76;
+    const rx = 1.40;
+    const ry = 1.78;
 
-    // 1. Primary sculpted 24K gold oval frame
+    // 1. Primary multi-bevel fluted 24K brushed-gold Baroque oval frame
     const outerRing = new THREE.Mesh(
-        createVariableOvalRingGeometry(rx, ry, 0.044, 0.026, 128, 18),
+        createFlutedOvalRingGeometry(rx, ry, 0.046, 0.028, 0.1, 136, 24),
         goldMat
     );
     group.add(outerRing);
 
-    // 2. Delicate inner champagne-gold filigree halo
+    // 2. Iridescent frosted-glass inner mirror bezel ring
+    const frostedRing = new THREE.Mesh(
+        createFlutedOvalRingGeometry(rx - 0.085, ry - 0.09, 0.026, 0.006, 0.0, 112, 16),
+        frostedRingMat
+    );
+    frostedRing.position.z = -0.03;
+    group.add(frostedRing);
+
+    // 3. Delicate inner champagne-gold filigree ring
     const innerRing = new THREE.Mesh(
-        createVariableOvalRingGeometry(rx - 0.13, ry - 0.14, 0.017, 0.005, 112, 12),
+        createFlutedOvalRingGeometry(rx - 0.15, ry - 0.16, 0.015, 0.004, 0.04, 112, 12),
         champagneMat
     );
-    innerRing.position.z = -0.05;
+    innerRing.position.z = -0.065;
     group.add(innerRing);
 
-    // 3. Ethereal translucent frosted-pearl mirror aura behind the heart
-    const mistCanvas = document.createElement('canvas');
-    mistCanvas.width = 256;
-    mistCanvas.height = 256;
-    const mCtx = mistCanvas.getContext('2d');
-    if (mCtx) {
-        const grad = mCtx.createRadialGradient(128, 102, 10, 128, 128, 124);
-        grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.85)');
-        grad.addColorStop(0.48, 'rgba(232, 238, 249, 0.56)');
-        grad.addColorStop(0.84, 'rgba(238, 220, 228, 0.34)');
-        grad.addColorStop(1.0, 'rgba(243, 236, 233, 0.0)');
-        mCtx.fillStyle = grad;
-        mCtx.fillRect(0, 0, 256, 256);
+    // 4. Soft studio contact-shadow / translucent peach-pearl radial aura plane behind heart
+    const auraCanvas = document.createElement('canvas');
+    auraCanvas.width = 256;
+    auraCanvas.height = 256;
+    const aCtx = auraCanvas.getContext('2d');
+    if (aCtx) {
+        // Upper opal studio mist
+        const g1 = aCtx.createRadialGradient(128, 108, 12, 128, 126, 122);
+        g1.addColorStop(0.0, 'rgba(255, 252, 248, 0.78)');
+        g1.addColorStop(0.45, 'rgba(236, 241, 252, 0.44)');
+        g1.addColorStop(0.78, 'rgba(242, 222, 228, 0.24)');
+        g1.addColorStop(1.0, 'rgba(243, 236, 233, 0.0)');
+        aCtx.fillStyle = g1;
+        aCtx.fillRect(0, 0, 256, 256);
+
+        // Subtle warm studio shadow halo nestled just behind lower heart contour
+        const g2 = aCtx.createRadialGradient(128, 152, 6, 128, 152, 68);
+        g2.addColorStop(0.0, 'rgba(138, 86, 78, 0.18)');
+        g2.addColorStop(0.55, 'rgba(182, 126, 116, 0.08)');
+        g2.addColorStop(1.0, 'rgba(182, 126, 116, 0.0)');
+        aCtx.fillStyle = g2;
+        aCtx.fillRect(0, 0, 256, 256);
     }
-    const mistTex = new THREE.CanvasTexture(mistCanvas);
-    const mistGeo = new THREE.CircleGeometry(1.0, 64);
-    mistGeo.scale(rx - 0.15, ry - 0.16, 1);
-    const mistMat = new THREE.MeshBasicMaterial({
-        map: mistTex,
+    const auraTex = new THREE.CanvasTexture(auraCanvas);
+    const auraGeo = new THREE.CircleGeometry(1.0, 64);
+    auraGeo.scale(rx - 0.16, ry - 0.17, 1);
+    const auraMat = new THREE.MeshBasicMaterial({
+        map: auraTex,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.48,
         depthWrite: false,
         side: THREE.DoubleSide
     });
-    const mistMesh = new THREE.Mesh(mistGeo, mistMat);
-    mistMesh.position.z = -0.58;
-    group.add(mistMesh);
+    const auraMesh = new THREE.Mesh(auraGeo, auraMat);
+    auraMesh.position.z = -0.66;
+    group.add(auraMesh);
 
-    // 4. Sculpted Baroque Crown Finial at the top of the oval (y = +ry)
+    // 5. Ornate Sculpted Baroque Crown Scrollwork at Top Finial
     const crownGroup = new THREE.Group();
     crownGroup.position.set(0, ry + 0.05, 0.02);
 
-    const petalGeo = new THREE.SphereGeometry(0.095, 20, 16);
+    const petalGeo = new THREE.SphereGeometry(0.095, 22, 16);
     const centerCrest = new THREE.Mesh(petalGeo, goldMat);
-    centerCrest.scale.set(0.68, 1.48, 0.48);
-    centerCrest.position.set(0, 0.13, 0);
+    centerCrest.scale.set(0.68, 1.52, 0.48);
+    centerCrest.position.set(0, 0.135, 0);
     crownGroup.add(centerCrest);
 
-    const leftScroll = new THREE.Mesh(petalGeo, goldMat);
-    leftScroll.scale.set(0.55, 1.12, 0.42);
-    leftScroll.position.set(-0.15, 0.05, -0.01);
-    leftScroll.rotation.z = 0.62;
-    crownGroup.add(leftScroll);
+    const scrollSpecs = [
+        { x: -0.155, y: 0.055, z: -0.01, sx: 0.56, sy: 1.15, sz: 0.42, rz: 0.64, mat: goldMat },
+        { x: 0.155, y: 0.055, z: -0.01, sx: 0.56, sy: 1.15, sz: 0.42, rz: -0.64, mat: goldMat },
+        { x: -0.30, y: -0.035, z: -0.02, sx: 0.38, sy: 0.84, sz: 0.34, rz: 1.06, mat: champagneMat },
+        { x: 0.30, y: -0.035, z: -0.02, sx: 0.38, sy: 0.84, sz: 0.34, rz: -1.06, mat: champagneMat }
+    ];
+    for (const s of scrollSpecs) {
+        const m = new THREE.Mesh(petalGeo, s.mat);
+        m.scale.set(s.sx, s.sy, s.sz);
+        m.position.set(s.x, s.y, s.z);
+        m.rotation.z = s.rz;
+        crownGroup.add(m);
+    }
 
-    const rightScroll = new THREE.Mesh(petalGeo, goldMat);
-    rightScroll.scale.set(0.55, 1.12, 0.42);
-    rightScroll.position.set(0.15, 0.05, -0.01);
-    rightScroll.rotation.z = -0.62;
-    crownGroup.add(rightScroll);
+    // Filigree curved gold scroll tendrils flanking the crown
+    const buildCrownTendril = (dir) => {
+        const curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(dir * 0.12, -0.04, 0.025),
+            new THREE.Vector3(dir * 0.28, 0.08, 0.03),
+            new THREE.Vector3(dir * 0.42, -0.02, 0.015),
+            new THREE.Vector3(dir * 0.36, -0.10, 0.005)
+        ]);
+        return new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.015, 8, false), goldMat);
+    };
+    crownGroup.add(buildCrownTendril(-1));
+    crownGroup.add(buildCrownTendril(1));
 
-    const leftWing = new THREE.Mesh(petalGeo, champagneMat);
-    leftWing.scale.set(0.36, 0.78, 0.34);
-    leftWing.position.set(-0.29, -0.04, -0.02);
-    leftWing.rotation.z = 1.04;
-    crownGroup.add(leftWing);
+    // Faceted crown ruby cabochon + gold bezel + summit pearl
+    const topBezel = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.013, 12, 28), goldMat);
+    topBezel.scale.set(1.0, 1.15, 1.0);
+    topBezel.position.set(0, 0.052, 0.048);
+    crownGroup.add(topBezel);
 
-    const rightWing = new THREE.Mesh(petalGeo, champagneMat);
-    rightWing.scale.set(0.36, 0.78, 0.34);
-    rightWing.position.set(0.29, -0.04, -0.02);
-    rightWing.rotation.z = -1.04;
-    crownGroup.add(rightWing);
-
-    // Crown crimson ruby cabochon
-    const topRuby = new THREE.Mesh(new THREE.SphereGeometry(0.058, 22, 18), rubyMat);
-    topRuby.scale.set(1.0, 1.18, 0.75);
-    topRuby.position.set(0, 0.05, 0.055);
+    const topRuby = new THREE.Mesh(new THREE.OctahedronGeometry(0.056, 2), rubyMat);
+    topRuby.scale.set(1.0, 1.18, 0.72);
+    topRuby.position.set(0, 0.052, 0.058);
     crownGroup.add(topRuby);
 
-    const topPearl = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 14), pearlMat);
-    topPearl.position.set(0, 0.27, 0.01);
+    const topPearl = new THREE.Mesh(new THREE.SphereGeometry(0.038, 18, 14), pearlMat);
+    topPearl.position.set(0, 0.28, 0.01);
     crownGroup.add(topPearl);
 
     group.add(crownGroup);
 
-    // 5. Bottom Finial & Side Baroque Gold/Pearl Studs
+    // 6. Bottom Baroque Finial & Cardinal/Diagonal Studs
     const bottomDrop = new THREE.Mesh(petalGeo, goldMat);
-    bottomDrop.scale.set(0.54, 1.02, 0.46);
-    bottomDrop.position.set(0, -ry - 0.08, 0.01);
+    bottomDrop.scale.set(0.54, 1.04, 0.46);
+    bottomDrop.position.set(0, -ry - 0.085, 0.01);
     group.add(bottomDrop);
 
-    const bottomRuby = new THREE.Mesh(new THREE.SphereGeometry(0.045, 18, 14), rubyMat);
-    bottomRuby.position.set(0, -ry - 0.03, 0.052);
+    const bottomRuby = new THREE.Mesh(new THREE.OctahedronGeometry(0.044, 2), rubyMat);
+    bottomRuby.position.set(0, -ry - 0.03, 0.054);
     group.add(bottomRuby);
 
-    const studAngles = [0, Math.PI, Math.PI * 0.24, Math.PI * 0.76, Math.PI * 1.24, Math.PI * 1.76];
-    const studGeo = new THREE.SphereGeometry(0.036, 16, 12);
+    const studAngles = [
+        0, Math.PI,
+        Math.PI * 0.23, Math.PI * 0.77,
+        Math.PI * 1.23, Math.PI * 1.77
+    ];
+    const studGeo = new THREE.SphereGeometry(0.036, 18, 14);
     for (let i = 0; i < studAngles.length; i++) {
         const a = studAngles[i];
         const isCardinal = i < 2;
         const stud = new THREE.Mesh(studGeo, isCardinal ? goldMat : pearlMat);
-        const s = isCardinal ? 1.25 : 0.78;
+        const s = isCardinal ? 1.28 : 0.82;
         stud.scale.set(s, s, s * 0.85);
-        stud.position.set(rx * Math.cos(a), ry * Math.sin(a), 0.045);
+        stud.position.set(rx * Math.cos(a), ry * Math.sin(a), 0.048);
         group.add(stud);
     }
 
@@ -654,11 +996,11 @@ function createBaroqueHaloGroup(goldMat, champagneMat, pearlMat, rubyMat) {
 }
 
 /* ==========================================================================
-   CURVED 3D VELVET ROSE PETAL GEOMETRY (For Background InstancedMesh)
+   CUPPED BOTANICAL 3D VELVET ROSE PETAL GEOMETRY (For Ambient InstancedMesh)
    ========================================================================== */
 function createCurvedRosePetalGeometry() {
-    const uSegs = 10;
-    const vSegs = 12;
+    const uSegs = 12;
+    const vSegs = 14;
     const geom = new THREE.BufferGeometry();
     const cols = uSegs + 1;
     const rows = vSegs + 1;
@@ -671,25 +1013,24 @@ function createCurvedRosePetalGeometry() {
     let ptr2 = 0;
 
     for (let iv = 0; iv <= vSegs; iv++) {
-        const v = iv / vSegs; // 0 = base stem, 1 = curved petal rim
-        // Organic rose-petal width profile: narrow base, broad heart-like top, tiny notch at top center
-        const baseWidth = Math.sin(Math.pow(v, 0.68) * Math.PI * 0.94);
+        const v = iv / vSegs;
+        const baseWidth = Math.sin(Math.pow(v, 0.65) * Math.PI * 0.95);
 
         for (let iu = 0; iu <= uSegs; iu++) {
-            const u = (iu / uSegs) * 2 - 1; // -1..+1 across width
+            const u = (iu / uSegs) * 2 - 1;
             const absU = Math.abs(u);
 
-            // Delicate top-center petal cleft
-            const topNotch = v > 0.72 ? (1.0 - absU * absU) * (v - 0.72) * 0.26 : 0;
+            const topNotch = v > 0.72 ? (1.0 - absU * absU) * (v - 0.72) * 0.24 : 0;
 
-            const x = u * baseWidth * 0.16;
-            const y = (v - 0.45) * 0.34 - topNotch * 0.25;
+            const x = u * baseWidth * 0.175;
+            const y = (v - 0.46) * 0.36 - topNotch * 0.24;
 
-            // Transverse cup + gentle backward lip curl at the top tip (real rose petal!)
-            const cup = (1.0 - u * u) * Math.sin(v * Math.PI) * 0.042;
-            const lipCurl = Math.pow(v, 3.0) * -0.055;
-            const twist = u * v * 0.016;
-            const z = cup + lipCurl + twist;
+            // Organic deep botanical cup + graceful backward curled lip + micro edge ruffle
+            const cup = (1.0 - u * u) * Math.sin(v * Math.PI) * 0.056;
+            const lipCurl = Math.pow(v, 2.8) * -0.068;
+            const edgeRuffle = Math.sin(u * Math.PI * 1.5) * Math.pow(v, 2.0) * 0.014;
+            const twist = u * v * 0.018;
+            const z = cup + lipCurl + edgeRuffle + twist;
 
             positions[ptr3] = x;
             positions[ptr3 + 1] = y;
@@ -722,35 +1063,51 @@ function createCurvedRosePetalGeometry() {
 }
 
 /* ==========================================================================
-   HEART STAGE CONTROLLER (Hero & Keepsake Blender 3D Studio Viewports)
+   HEART STAGE CONTROLLER (Hero & Keepsake Blender Cycles 3D Studio Viewports)
    ========================================================================== */
 class HeartStage {
     constructor(canvas, options) {
         this.canvas = canvas;
-        this.kind = options.kind; // 'hero' | 'keepsake'
+        this.kind = options.kind;
         this.reducedMotion = options.reducedMotion;
         this.shared = options.shared;
         this.isVisible = true;
         this.disposed = false;
 
+        // Critically damped 120Hz springs for buttery motion
+        this.pointerSpringX = createSpring(0);
+        this.pointerSpringY = createSpring(0);
         this.pointerTargetX = 0;
         this.pointerTargetY = 0;
-        this.pointerX = 0;
-        this.pointerY = 0;
-        this.isDragging = false;
-        this.dragStartX = 0;
-        this.dragStartY = 0;
-        this.dragRotY = 0;
-        this.dragRotX = 0;
-        this.dragTargetY = 0;
-        this.dragTargetX = 0;
 
+        this.scrollSpring = createSpring(0);
+        this.audioSpring = createSpring(0);
+
+        // 360° interactive drag-to-spin state with inertial glide & gentle home settle
+        this.isDragging = false;
+        this.dragPointerId = null;
+        this.lastDragX = 0;
+        this.lastDragY = 0;
+        this.lastDragTime = 0;
+        this.dragYaw = 0;
+        this.dragPitch = 0;
+        this.spinVelY = 0;
+        this.spinVelX = 0;
+        this.idleSinceDrag = 99;
+        this.yawSpring = createSpring(0);
+        this.pitchSpring = createSpring(0);
+
+        // Pulse & Shockwave state
         this.pulseTime = -1;
         this.pulseEnergy = 0;
-        this.audioLevel = 0;
-        this.scrollProgress = 0;
+        this.shockwaveAge = -1;
+        this.heartScaleSpring = createSpring(1.0);
 
-        // Renderer setup — authentic Blender ACES Filmic studio pipeline
+        // Smooth 550ms ease-out PBR material transition state
+        this.morphDuration = 0.55;
+        this.morphElapsed = this.morphDuration;
+
+        // Renderer — Blender Cycles ACES Filmic studio pipeline
         this.renderer = new THREE.WebGLRenderer({
             canvas,
             antialias: true,
@@ -766,97 +1123,112 @@ class HeartStage {
 
         this.scene = new THREE.Scene();
 
-        // Bake procedural Blender studio softbox HDRI via RoomEnvironment + PMREMGenerator
-        const pmrem = new THREE.PMREMGenerator(this.renderer);
-        pmrem.compileEquirectangularShader();
-        const envScene = new RoomEnvironment();
-        this.envRT = pmrem.fromScene(envScene, 0.04);
+        // Bake custom 3-Softbox Warm Studio Cyclorama HDRI
+        this.envRT = createBlenderStudioEnvironment(this.renderer, 0.03);
         this.scene.environment = this.envRT.texture;
-        this.scene.environmentIntensity = 1.08;
-        envScene.dispose();
-        pmrem.dispose();
+        this.scene.environmentIntensity = 1.12;
 
         // Camera
-        this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-        this.camera.position.set(0, 0.02, 7.15);
+        this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 45);
+        this.camera.position.set(0, 0.02, 7.2);
 
-        // 3-Point + Crimson Bounce Studio Lighting Rig
-        this.keyLight = new THREE.DirectionalLight(0xfff5e8, 2.35);
-        this.keyLight.position.set(3.4, 4.6, 5.2);
+        // Studio Lighting Rig (Warm Champagne Key + Blush Rim + Gold Fill + Crimson Bounce)
+        this.keyLight = new THREE.DirectionalLight(0xfff5e8, 2.3);
+        this.keyLight.position.set(3.4, 4.8, 5.4);
         this.scene.add(this.keyLight);
 
-        this.rimLight = new THREE.PointLight(0xffd2dc, 4.8, 16, 1.6);
-        this.rimLight.position.set(-3.2, 2.4, -3.4);
+        this.rimLight = new THREE.PointLight(0xffd5de, 4.6, 16, 1.55);
+        this.rimLight.position.set(-3.4, 2.5, -3.5);
         this.scene.add(this.rimLight);
 
-        this.fillLight = new THREE.PointLight(0xf6cf96, 3.2, 14, 1.6);
-        this.fillLight.position.set(3.0, -2.2, 2.8);
+        this.fillLight = new THREE.PointLight(0xf6cf96, 3.0, 14, 1.55);
+        this.fillLight.position.set(3.1, -2.1, 2.9);
         this.scene.add(this.fillLight);
 
-        this.bounceLight = new THREE.PointLight(0xda0000, 1.5, 10, 1.8);
+        this.bounceLight = new THREE.PointLight(0xda0000, 1.45, 10, 1.75);
         this.bounceLight.position.set(0, -2.9, 1.9);
         this.scene.add(this.bounceLight);
 
-        this.pulseLight = new THREE.PointLight(0xffd488, 0.0, 9, 1.6);
-        this.pulseLight.position.set(0, 0.1, 2.4);
+        this.pulseLight = new THREE.PointLight(0xffe09c, 0.0, 11, 1.5);
+        this.pulseLight.position.set(0, 0.15, 2.6);
         this.scene.add(this.pulseLight);
 
-        // Root assembly for pointer tilt & gentle hover float
         this.rootGroup = new THREE.Group();
         this.scene.add(this.rootGroup);
 
-        // Shared luxury materials (per-renderer context safe)
+        // Anisotropic Brushed-Gold & Luxury Jewelry Materials
         this.goldMat = new THREE.MeshPhysicalMaterial({
-            color: 0xe8be6a,
-            metalness: 0.94,
-            roughness: 0.18,
-            clearcoat: 0.65,
-            clearcoatRoughness: 0.1,
-            envMapIntensity: 1.45
+            color: 0xeac06c,
+            metalness: 0.95,
+            roughness: 0.17,
+            clearcoat: 0.7,
+            clearcoatRoughness: 0.09,
+            bumpMap: this.shared.goldMaps.bumpMap,
+            bumpScale: 0.0045,
+            roughnessMap: this.shared.goldMaps.roughnessMap,
+            envMapIntensity: 1.5
         });
 
         this.champagneMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf4dcab,
-            metalness: 0.88,
-            roughness: 0.24,
-            clearcoat: 0.5,
+            color: 0xf5dfae,
+            metalness: 0.9,
+            roughness: 0.22,
+            clearcoat: 0.55,
+            bumpMap: this.shared.goldMaps.bumpMap,
+            bumpScale: 0.0035,
+            envMapIntensity: 1.35
+        });
+
+        this.frostedRingMat = new THREE.MeshPhysicalMaterial({
+            color: 0xfcf6f2,
+            metalness: 0.04,
+            roughness: 0.26,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.08,
+            iridescence: 0.65,
+            iridescenceIOR: 1.36,
+            transparent: true,
+            opacity: 0.62,
             envMapIntensity: 1.3
         });
 
         this.pearlAccentMat = new THREE.MeshPhysicalMaterial({
             color: 0xfdf5ee,
             metalness: 0.06,
-            roughness: 0.12,
+            roughness: 0.11,
             clearcoat: 1.0,
-            clearcoatRoughness: 0.06,
-            iridescence: 0.78,
+            clearcoatRoughness: 0.05,
+            iridescence: 0.82,
             iridescenceIOR: 1.35,
-            envMapIntensity: 1.35
-        });
-
-        this.rubyMat = new THREE.MeshPhysicalMaterial({
-            color: 0xda0000,
-            metalness: 0.08,
-            roughness: 0.08,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.04,
-            emissive: 0x520008,
-            emissiveIntensity: 0.35,
             envMapIntensity: 1.4
         });
 
-        // 1. Baroque Sculpted Golden Oval Halo
+        this.rubyMat = new THREE.MeshPhysicalMaterial({
+            color: 0xd9000d,
+            metalness: 0.06,
+            roughness: 0.06,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.03,
+            emissive: 0x5c000a,
+            emissiveIntensity: 0.36,
+            envMapIntensity: 1.5
+        });
+
+        // 1. Upgraded Multi-Bevel Fluted Baroque Golden Oval Halo
         this.haloGroup = createBaroqueHaloGroup(
             this.goldMat,
             this.champagneMat,
             this.pearlAccentMat,
-            this.rubyMat
+            this.rubyMat,
+            this.frostedRingMat
         );
         this.rootGroup.add(this.haloGroup);
 
-        // 2. Sculpted Organic 3D Heart + Inner Luminous Translucent Core + Kintsugi Veins
-        const initialPreset = MATERIAL_PRESETS[options.initialMaterial] || MATERIAL_PRESETS.pearl;
-        this.targetPresetKey = options.initialMaterial || 'pearl';
+        // 2. Sculpted Cycles-Grade 3D Heart + Procedural PBR Maps + SSS Fresnel Shader
+        const initialKey = resolvePresetKey(options.initialMaterial || 'pearl');
+        const initialPreset = MATERIAL_PRESETS[initialKey] || MATERIAL_PRESETS.pearl;
+        this.targetPresetKey = initialKey;
+        this.fromPreset = this._clonePresetState(initialPreset);
         this.currentPreset = this._clonePresetState(initialPreset);
         this.targetPreset = this._clonePresetState(initialPreset);
 
@@ -879,16 +1251,26 @@ class HeartStage {
             emissive: new THREE.Color(initialPreset.emissive),
             emissiveIntensity: initialPreset.emissiveIntensity,
             envMapIntensity: initialPreset.envMapIntensity,
-            bumpMap: this.shared.microGrainTex,
-            bumpScale: 0.0055
+            bumpMap: this.shared.heartMaps.bumpMap,
+            bumpScale: 0.0045,
+            roughnessMap: this.shared.heartMaps.roughnessMap
         });
+
+        // Inject Blender Cycles-style SSS Fresnel edge radiance shader hook
+        this.sssUniforms = injectSSSShader(
+            this.heartMat,
+            initialPreset.sssColor,
+            initialPreset.sssIntensity
+        );
 
         this.veinMat = new THREE.MeshPhysicalMaterial({
             color: initialPreset.veinColor,
-            metalness: 0.95,
-            roughness: 0.14,
-            clearcoat: 0.85,
-            envMapIntensity: 1.5
+            metalness: 0.96,
+            roughness: 0.13,
+            clearcoat: 0.88,
+            bumpMap: this.shared.goldMaps.bumpMap,
+            bumpScale: 0.003,
+            envMapIntensity: 1.55
         });
 
         this.heartCoreMat = new THREE.MeshBasicMaterial({
@@ -900,29 +1282,67 @@ class HeartStage {
 
         this.heartPivot = new THREE.Group();
         this.heartPivot.position.set(0, 0.02, 0.16);
-        this.heartPivot.scale.setScalar(0.96);
+        this.heartPivot.scale.setScalar(0.95);
         this.rootGroup.add(this.heartPivot);
 
         this.heartMesh = new THREE.Mesh(this.shared.heartGeometry, this.heartMat);
         this.heartPivot.add(this.heartMesh);
 
-        // Soft inner crystal core glows through translucent Rose Quartz / Jade on alpha canvas
         this.heartCoreMesh = new THREE.Mesh(this.shared.heartGeometry, this.heartCoreMat);
         this.heartCoreMesh.scale.setScalar(0.68);
-        this.heartCoreMesh.visible = initialPreset.coreOpacity > 0.01;
+        this.heartCoreMesh.visible = true; // Keep visible during shader precompile
         this.heartPivot.add(this.heartCoreMesh);
 
         this.kintsugiGroup = createKintsugiVeinsGroup(this.veinMat, this.rubyMat);
         this.heartPivot.add(this.kintsugiGroup);
 
-        // 3. Orbiting 3D Luminous Pearls & 24K Gold Beads
+        // 3. Expanding 3D Golden Halo Shockwave Ring (sleek filigree halo — stays cleanly inside portal)
+        this.shockwaveGroup = new THREE.Group();
+        this.shockwaveGroup.position.set(0, 0.02, 0.24);
+        this.rootGroup.add(this.shockwaveGroup);
+
+        this.shockwavePrimaryMat = new THREE.MeshPhysicalMaterial({
+            color: 0xefc062,
+            metalness: 0.94,
+            roughness: 0.14,
+            clearcoat: 1.0,
+            emissive: 0xd9962e,
+            emissiveIntensity: 0.82,
+            transparent: true,
+            opacity: 0.0,
+            depthWrite: false
+        });
+        this.shockwavePrimary = new THREE.Mesh(
+            new THREE.TorusGeometry(1.0, 0.015, 16, 80),
+            this.shockwavePrimaryMat
+        );
+        this.shockwaveGroup.add(this.shockwavePrimary);
+
+        this.shockwaveAuraMat = new THREE.MeshPhysicalMaterial({
+            color: 0xffe2a8,
+            metalness: 0.7,
+            roughness: 0.2,
+            emissive: 0xf4c26b,
+            emissiveIntensity: 0.65,
+            transparent: true,
+            opacity: 0.0,
+            depthWrite: false
+        });
+        this.shockwaveAura = new THREE.Mesh(
+            new THREE.TorusGeometry(0.84, 0.0075, 12, 72),
+            this.shockwaveAuraMat
+        );
+        this.shockwaveGroup.add(this.shockwaveAura);
+        this.shockwaveGroup.visible = true; // visible during compile
+
+        // 4. Orbiting 3D Luminous Pearls with Subtle Depth Shimmer
         this.orbitGroup = new THREE.Group();
         this.rootGroup.add(this.orbitGroup);
         this.orbiters = [];
         const orbiterCount = 12;
         for (let i = 0; i < orbiterCount; i++) {
             const isGold = i % 3 === 0;
-            const radius = isGold ? 0.032 + (i % 2) * 0.014 : 0.044 + (i % 3) * 0.014;
+            const radius = isGold ? 0.03 + (i % 2) * 0.014 : 0.042 + (i % 3) * 0.013;
             const mesh = new THREE.Mesh(
                 this.shared.pearlSphereGeometry,
                 isGold ? this.goldMat : this.pearlAccentMat
@@ -932,21 +1352,22 @@ class HeartStage {
 
             this.orbiters.push({
                 mesh,
+                baseRadius: radius,
                 angle: (i / orbiterCount) * Math.PI * 2,
-                speed: (0.22 + (i % 4) * 0.06) * (i % 2 === 0 ? 1 : -0.85),
-                rx: 1.05 + (i % 3) * 0.19,
-                ry: 1.24 + ((i + 1) % 3) * 0.21,
-                rz: 0.42 + (i % 4) * 0.14,
-                tiltX: -0.45 + (i % 5) * 0.22,
-                bobPhase: i * 1.15
+                speed: (0.2 + (i % 4) * 0.055) * (i % 2 === 0 ? 1 : -0.84),
+                rx: 1.08 + (i % 3) * 0.18,
+                ry: 1.26 + ((i + 1) % 3) * 0.2,
+                rz: 0.44 + (i % 4) * 0.14,
+                tiltX: -0.42 + (i % 5) * 0.21,
+                bobPhase: i * 1.18
             });
         }
 
-        // 4. 3D Golden & Pearl Sparkle Burst Pool (triggered on pulseHeart())
+        // 5. Swirling 3D Micro-Hearts & Golden Stardust Burst Pool
         this.burstGroup = new THREE.Group();
         this.scene.add(this.burstGroup);
         this.sparkles = [];
-        const sparkleCount = 28;
+        const sparkleCount = 32;
         for (let i = 0; i < sparkleCount; i++) {
             const isHeartSpark = i % 3 === 0;
             const mat =
@@ -955,17 +1376,18 @@ class HeartStage {
                 isHeartSpark ? this.shared.miniHeartGeometry : this.shared.sparkleGeometry,
                 mat
             );
-            mesh.visible = false;
+            mesh.visible = i < 3; // Leave 3 visible during precompile to warm all burst shaders
             this.burstGroup.add(mesh);
             this.sparkles.push({
                 mesh,
                 active: false,
                 age: 0,
-                life: 1.1,
-                baseScale: isHeartSpark ? 0.085 : 0.055,
+                life: 1.2,
+                baseScale: isHeartSpark ? 0.088 : 0.052,
                 vx: 0,
                 vy: 0,
                 vz: 0,
+                swirl: (i % 2 === 0 ? 1 : -1) * (1.2 + (i % 4) * 0.4),
                 rx: 0,
                 ry: 0,
                 rz: 0
@@ -974,6 +1396,16 @@ class HeartStage {
 
         this._bindPointerEvents();
         this.resize();
+
+        // Zero-stutter GPU shader precompilation at init!
+        this.renderer.compile(this.scene, this.camera);
+
+        // Restore rest visibility after shader warmup
+        this.heartCoreMesh.visible = initialPreset.coreOpacity > 0.01;
+        this.shockwaveGroup.visible = false;
+        for (let i = 0; i < this.sparkles.length; i++) {
+            this.sparkles[i].mesh.visible = false;
+        }
     }
 
     _clonePresetState(p) {
@@ -995,6 +1427,8 @@ class HeartStage {
             emissive: new THREE.Color(p.emissive),
             emissiveIntensity: p.emissiveIntensity,
             envMapIntensity: p.envMapIntensity,
+            sssColor: new THREE.Color(p.sssColor),
+            sssIntensity: p.sssIntensity,
             coreColor: new THREE.Color(p.coreColor),
             coreOpacity: p.coreOpacity,
             veinColor: new THREE.Color(p.veinColor),
@@ -1007,34 +1441,50 @@ class HeartStage {
         const canonical = resolvePresetKey(presetKey);
         const preset = MATERIAL_PRESETS[canonical] || MATERIAL_PRESETS.pearl;
         this.targetPresetKey = canonical;
+        this.fromPreset = this._clonePresetState(this.currentPreset);
         this.targetPreset = this._clonePresetState(preset);
+        this.morphElapsed = 0;
+    }
+
+    setExternalPointer(nx, ny) {
+        if (!this.isDragging) {
+            this.pointerTargetX = clamp(nx, -1, 1);
+            this.pointerTargetY = clamp(ny, -1, 1);
+        }
     }
 
     pulse() {
         this.pulseTime = 0;
         this.pulseEnergy = 1.0;
+        this.shockwaveAge = 0;
+        this.shockwaveGroup.visible = true;
+        this.shockwaveGroup.scale.setScalar(0.58);
+        this.shockwaveGroup.rotation.set(0.18, -0.14, 0);
 
-        // Launch 3D golden & rose-pearl sparkle burst from the heart center
+        // Give the heart an exciting elastic spring velocity impulse!
+        this.heartScaleSpring.v += 3.2;
+
+        // Launch 32 swirling 3D micro-hearts & golden stardust particles
         for (let i = 0; i < this.sparkles.length; i++) {
             const sp = this.sparkles[i];
             const theta = (i / this.sparkles.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-            const phi = (Math.random() - 0.35) * Math.PI * 0.72;
-            const speed = 1.65 + Math.random() * 1.95;
+            const phi = (Math.random() - 0.32) * Math.PI * 0.72;
+            const speed = 1.7 + Math.random() * 2.15;
 
             sp.active = true;
             sp.age = 0;
-            sp.life = 0.95 + Math.random() * 0.55;
+            sp.life = 1.05 + Math.random() * 0.55;
             sp.vx = Math.cos(theta) * Math.cos(phi) * speed;
-            sp.vy = Math.sin(phi) * speed + 0.85;
-            sp.vz = (Math.sin(theta) * 0.65 + 0.45) * speed * 0.65;
+            sp.vy = Math.sin(phi) * speed + 0.92;
+            sp.vz = (Math.sin(theta) * 0.65 + 0.48) * speed * 0.65;
             sp.rx = (Math.random() - 0.5) * 7.5;
             sp.ry = (Math.random() - 0.5) * 7.5;
             sp.rz = (Math.random() - 0.5) * 6.0;
 
             sp.mesh.position.set(
-                (Math.random() - 0.5) * 0.25,
-                (Math.random() - 0.5) * 0.25,
-                0.28 + (Math.random() - 0.5) * 0.18
+                (Math.random() - 0.5) * 0.24,
+                (Math.random() - 0.5) * 0.24,
+                0.28 + (Math.random() - 0.5) * 0.16
             );
             sp.mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
             sp.mesh.scale.setScalar(sp.baseScale);
@@ -1046,46 +1496,74 @@ class HeartStage {
         const host = this.canvas.parentElement || this.canvas;
         this._host = host;
 
+        this._onPointerDown = (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            this.isDragging = true;
+            this.dragPointerId = e.pointerId;
+            this.lastDragX = e.clientX;
+            this.lastDragY = e.clientY;
+            this.lastDragTime = performance.now();
+            this.spinVelY = 0;
+            this.spinVelX = 0;
+            this.idleSinceDrag = 0;
+            // Sync drag position from current visual spring so pickup never jumps
+            this.dragYaw = this.yawSpring.x;
+            this.dragPitch = this.pitchSpring.x;
+        };
+
         this._onPointerMove = (e) => {
             const rect = host.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return;
-            const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-            this.pointerTargetX = clamp(nx, -1, 1);
-            this.pointerTargetY = clamp(ny, -1, 1);
+            if (rect.width > 0 && rect.height > 0) {
+                const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+                this.pointerTargetX = clamp(nx, -1, 1);
+                this.pointerTargetY = clamp(ny, -1, 1);
+            }
 
-            if (this.isDragging) {
-                const dx = (e.clientX - this.dragStartX) / Math.max(rect.width, 160);
-                const dy = (e.clientY - this.dragStartY) / Math.max(rect.height, 160);
-                this.dragTargetY = clamp(dx * 2.4, -1.35, 1.35);
-                this.dragTargetX = clamp(dy * 1.3, -0.65, 0.65);
+            if (this.isDragging && (this.dragPointerId === null || e.pointerId === this.dragPointerId)) {
+                const now = performance.now();
+                const dtDrag = Math.max(0.004, Math.min(0.05, (now - this.lastDragTime) / 1000));
+                const dx = e.clientX - this.lastDragX;
+                const dy = e.clientY - this.lastDragY;
+                this.lastDragX = e.clientX;
+                this.lastDragY = e.clientY;
+                this.lastDragTime = now;
+
+                const sensitivity = Math.PI * 2 / Math.max(rect.width || 280, 220);
+                const dYaw = dx * sensitivity * 1.15;
+                const dPitch = dy * sensitivity * 0.58;
+
+                // Full unrestricted 360°+ horizontal spin!
+                this.dragYaw += dYaw;
+                this.dragPitch = clamp(this.dragPitch + dPitch, -0.78, 0.78);
+
+                // Track angular velocity for silky inertial throw on release
+                const instVelY = clamp(dYaw / dtDrag, -14, 14);
+                const instVelX = clamp(dPitch / dtDrag, -6, 6);
+                this.spinVelY = lerp(this.spinVelY, instVelY, 0.45);
+                this.spinVelX = lerp(this.spinVelX, instVelX, 0.45);
+                this.idleSinceDrag = 0;
             }
         };
 
+        this._onPointerUp = (e) => {
+            if (!this.isDragging) return;
+            if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
+            this.isDragging = false;
+            this.dragPointerId = null;
+            this.idleSinceDrag = 0;
+        };
+
         this._onPointerLeave = () => {
-            this.pointerTargetX = 0;
-            this.pointerTargetY = 0;
-            this.isDragging = false;
-            this.dragTargetX = 0;
-            this.dragTargetY = 0;
+            if (!this.isDragging) {
+                this.pointerTargetX = 0;
+                this.pointerTargetY = 0;
+            }
         };
 
-        this._onPointerDown = (e) => {
-            if (e.button && e.button !== 0) return;
-            this.isDragging = true;
-            this.dragStartX = e.clientX;
-            this.dragStartY = e.clientY;
-        };
-
-        this._onPointerUp = () => {
-            this.isDragging = false;
-            this.dragTargetX = 0;
-            this.dragTargetY = 0;
-        };
-
-        host.addEventListener('pointermove', this._onPointerMove, { passive: true });
-        host.addEventListener('pointerleave', this._onPointerLeave, { passive: true });
         host.addEventListener('pointerdown', this._onPointerDown, { passive: true });
+        host.addEventListener('pointerleave', this._onPointerLeave, { passive: true });
+        window.addEventListener('pointermove', this._onPointerMove, { passive: true });
         window.addEventListener('pointerup', this._onPointerUp, { passive: true });
         window.addEventListener('pointercancel', this._onPointerUp, { passive: true });
     }
@@ -1101,72 +1579,75 @@ class HeartStage {
 
         const aspect = w / h;
         this.camera.aspect = aspect;
-        // Keep the full Baroque oval crown + bottom finial framed cleanly on both tall & wide boxes
-        const baseZ = aspect < 0.78 ? 6.8 / Math.max(aspect, 0.56) * 0.78 : 7.05;
-        this.camera.position.z = clamp(baseZ, 6.75, 8.6);
+        const baseZ = aspect < 0.78 ? (6.9 / Math.max(aspect, 0.56)) * 0.78 : 7.15;
+        this.camera.position.z = clamp(baseZ, 6.85, 8.7);
         this.camera.updateProjectionMatrix();
     }
 
     update(dt, elapsed, audioPlaying, scrollProgress) {
         if (this.disposed || !this.isVisible) return;
 
-        // 1. Smoothly morph PBR material properties toward active preset
-        const morphRate = 1 - Math.exp(-dt * 11.5);
+        // 1. Smooth 550ms ease-out PBR Material + SSS transition
+        if (this.morphElapsed < this.morphDuration) {
+            this.morphElapsed = Math.min(this.morphDuration, this.morphElapsed + dt);
+            const t = easeOutCubic(this.morphElapsed / this.morphDuration);
+            const from = this.fromPreset;
+            const tgt = this.targetPreset;
+            const cur = this.currentPreset;
+
+            cur.color.copy(from.color).lerp(tgt.color, t);
+            cur.sheenColor.copy(from.sheenColor).lerp(tgt.sheenColor, t);
+            cur.attenuationColor.copy(from.attenuationColor).lerp(tgt.attenuationColor, t);
+            cur.emissive.copy(from.emissive).lerp(tgt.emissive, t);
+            cur.sssColor.copy(from.sssColor).lerp(tgt.sssColor, t);
+            cur.coreColor.copy(from.coreColor).lerp(tgt.coreColor, t);
+            cur.veinColor.copy(from.veinColor).lerp(tgt.veinColor, t);
+            cur.rimColor.copy(from.rimColor).lerp(tgt.rimColor, t);
+            cur.bounceColor.copy(from.bounceColor).lerp(tgt.bounceColor, t);
+
+            cur.metalness = lerp(from.metalness, tgt.metalness, t);
+            cur.roughness = lerp(from.roughness, tgt.roughness, t);
+            cur.clearcoat = lerp(from.clearcoat, tgt.clearcoat, t);
+            cur.clearcoatRoughness = lerp(from.clearcoatRoughness, tgt.clearcoatRoughness, t);
+            cur.iridescence = lerp(from.iridescence, tgt.iridescence, t);
+            cur.iridescenceIOR = lerp(from.iridescenceIOR, tgt.iridescenceIOR, t);
+            cur.sheen = lerp(from.sheen, tgt.sheen, t);
+            cur.sheenRoughness = lerp(from.sheenRoughness, tgt.sheenRoughness, t);
+            cur.transmission = lerp(from.transmission, tgt.transmission, t);
+            cur.thickness = lerp(from.thickness, tgt.thickness, t);
+            cur.ior = lerp(from.ior, tgt.ior, t);
+            cur.emissiveIntensity = lerp(from.emissiveIntensity, tgt.emissiveIntensity, t);
+            cur.envMapIntensity = lerp(from.envMapIntensity, tgt.envMapIntensity, t);
+            cur.sssIntensity = lerp(from.sssIntensity, tgt.sssIntensity, t);
+            cur.coreOpacity = lerp(from.coreOpacity, tgt.coreOpacity, t);
+        }
+
         const cur = this.currentPreset;
-        const tgt = this.targetPreset;
 
-        cur.color.lerp(tgt.color, morphRate);
-        cur.sheenColor.lerp(tgt.sheenColor, morphRate);
-        cur.attenuationColor.lerp(tgt.attenuationColor, morphRate);
-        cur.emissive.lerp(tgt.emissive, morphRate);
-        cur.coreColor.lerp(tgt.coreColor, morphRate);
-        cur.veinColor.lerp(tgt.veinColor, morphRate);
-        cur.rimColor.lerp(tgt.rimColor, morphRate);
-        cur.bounceColor.lerp(tgt.bounceColor, morphRate);
+        // 2. Critically damped audio breath & double-beat elastic pulse
+        const audioLevel = stepSpring(this.audioSpring, audioPlaying ? 1.0 : 0.0, 5.0, dt);
+        const audioBreath = audioLevel * (0.5 + 0.5 * Math.sin(elapsed * 3.1));
 
-        cur.metalness = lerp(cur.metalness, tgt.metalness, morphRate);
-        cur.roughness = lerp(cur.roughness, tgt.roughness, morphRate);
-        cur.clearcoat = lerp(cur.clearcoat, tgt.clearcoat, morphRate);
-        cur.clearcoatRoughness = lerp(cur.clearcoatRoughness, tgt.clearcoatRoughness, morphRate);
-        cur.iridescence = lerp(cur.iridescence, tgt.iridescence, morphRate);
-        cur.iridescenceIOR = lerp(cur.iridescenceIOR, tgt.iridescenceIOR, morphRate);
-        cur.sheen = lerp(cur.sheen, tgt.sheen, morphRate);
-        cur.sheenRoughness = lerp(cur.sheenRoughness, tgt.sheenRoughness, morphRate);
-        cur.transmission = lerp(cur.transmission, tgt.transmission, morphRate);
-        cur.thickness = lerp(cur.thickness, tgt.thickness, morphRate);
-        cur.ior = lerp(cur.ior, tgt.ior, morphRate);
-        cur.emissiveIntensity = lerp(cur.emissiveIntensity, tgt.emissiveIntensity, morphRate);
-        cur.envMapIntensity = lerp(cur.envMapIntensity, tgt.envMapIntensity, morphRate);
-        cur.coreOpacity = lerp(cur.coreOpacity, tgt.coreOpacity, morphRate);
-
-        // Sync live audio breath & pulse glow
-        const targetAudio = audioPlaying ? 1.0 : 0.0;
-        this.audioLevel = lerp(this.audioLevel, targetAudio, 1 - Math.exp(-dt * 4.0));
-        const audioBreath = this.audioLevel * (0.5 + 0.5 * Math.sin(elapsed * 3.1));
-
-        // Heartbeat squash-and-stretch envelope ("lub-dub")
-        let beatScaleX = 1.0;
-        let beatScaleY = 1.0;
-        let beatScaleZ = 1.0;
+        let beatAmp = 0;
         if (this.pulseTime >= 0) {
             this.pulseTime += dt;
             const t = this.pulseTime;
-            if (t < 0.85) {
-                // Double harmonic damped heartbeat
-                const beat1 = Math.exp(-t * 6.5) * Math.sin(t * 21.0);
-                const beat2 = t > 0.16 ? Math.exp(-(t - 0.16) * 7.5) * Math.sin((t - 0.16) * 18.0) * 0.55 : 0;
-                const amp = (beat1 + beat2) * 0.19;
-                beatScaleX = 1.0 + amp * 1.08;
-                beatScaleY = 1.0 + amp * 0.94;
-                beatScaleZ = 1.0 + amp * 1.18;
-                this.pulseEnergy = Math.max(0, 1.0 - t / 0.85);
+            if (t < 0.92) {
+                const beat1 = Math.exp(-t * 6.2) * Math.sin(t * 20.5);
+                const beat2 =
+                    t > 0.165
+                        ? Math.exp(-(t - 0.165) * 7.2) * Math.sin((t - 0.165) * 18.0) * 0.58
+                        : 0;
+                beatAmp = (beat1 + beat2) * 0.17;
+                this.pulseEnergy = Math.max(0, Math.pow(1.0 - t / 0.92, 1.35));
             } else {
                 this.pulseTime = -1;
                 this.pulseEnergy = 0;
             }
         }
+        const elasticScale = stepSpring(this.heartScaleSpring, 1.0 + beatAmp, 16.0, dt);
 
-        // Apply morphed PBR values
+        // Apply morphed PBR + SSS uniforms
         this.heartMat.color.copy(cur.color);
         this.heartMat.metalness = cur.metalness;
         this.heartMat.roughness = cur.roughness;
@@ -1183,8 +1664,14 @@ class HeartStage {
         this.heartMat.attenuationColor.copy(cur.attenuationColor);
         this.heartMat.emissive.copy(cur.emissive);
         this.heartMat.emissiveIntensity =
-            cur.emissiveIntensity + audioBreath * 0.09 + this.pulseEnergy * 0.42;
-        this.heartMat.envMapIntensity = cur.envMapIntensity + this.pulseEnergy * 0.35;
+            cur.emissiveIntensity + audioBreath * 0.08 + this.pulseEnergy * 0.34;
+        this.heartMat.envMapIntensity = cur.envMapIntensity + this.pulseEnergy * 0.42;
+
+        if (this.sssUniforms) {
+            this.sssUniforms.uSSSColor.value.copy(cur.sssColor);
+            this.sssUniforms.uSSSIntensity.value = cur.sssIntensity + audioBreath * 0.12;
+            this.sssUniforms.uPulseGlow.value = this.pulseEnergy * 0.65;
+        }
 
         this.veinMat.color.copy(cur.veinColor);
         this.heartCoreMat.color.copy(cur.coreColor);
@@ -1193,45 +1680,90 @@ class HeartStage {
 
         this.rimLight.color.copy(cur.rimColor);
         this.bounceLight.color.copy(cur.bounceColor);
-        this.pulseLight.intensity = this.pulseEnergy * 6.5 + audioBreath * 0.75;
+        this.keyLight.intensity = 2.3 + this.pulseEnergy * 1.45;
+        this.pulseLight.intensity = this.pulseEnergy * 7.8 + audioBreath * 0.85;
 
-        // 2. Smooth pointer & touch inertia + sculptural idle float
-        const ease = 1 - Math.exp(-dt * 6.0);
-        this.pointerX = lerp(this.pointerX, this.pointerTargetX, ease);
-        this.pointerY = lerp(this.pointerY, this.pointerTargetY, ease);
-        this.dragRotX = lerp(this.dragRotX, this.dragTargetX, ease);
-        this.dragRotY = lerp(this.dragRotY, this.dragTargetY, ease);
-        this.scrollProgress = lerp(this.scrollProgress, scrollProgress, ease);
+        // 3. Expanding 3D Golden Halo Shockwave Ring update (bounded inside oval portal — zero edge clip!)
+        if (this.shockwaveAge >= 0) {
+            this.shockwaveAge += dt;
+            const dur = 0.92;
+            if (this.shockwaveAge >= dur) {
+                this.shockwaveAge = -1;
+                this.shockwaveGroup.visible = false;
+            } else {
+                const p = this.shockwaveAge / dur;
+                const eased = easeOutCubic(p);
+                const scale = lerp(0.58, 1.38, eased);
+                this.shockwaveGroup.scale.setScalar(scale);
+                this.shockwaveGroup.rotation.z = p * 0.55;
+                this.shockwaveGroup.rotation.x = 0.22 * (1 - p);
+                this.shockwaveAura.scale.setScalar(lerp(0.88, 1.08, eased));
+
+                const fade = p < 0.14 ? p / 0.14 : Math.pow(1.0 - (p - 0.14) / 0.86, 1.85);
+                this.shockwavePrimaryMat.opacity = fade * 0.9;
+                this.shockwaveAuraMat.opacity = fade * 0.62;
+            }
+        }
+
+        // 4. Critically damped pointer/scroll/360°-drag inertial physics
+        const px = stepSpring(this.pointerSpringX, this.pointerTargetX, 7.5, dt);
+        const py = stepSpring(this.pointerSpringY, this.pointerTargetY, 7.5, dt);
+        const smoothScroll = stepSpring(this.scrollSpring, scrollProgress, 6.5, dt);
+
+        if (!this.isDragging) {
+            this.idleSinceDrag += dt;
+            // Inertial spin glide after release
+            if (Math.abs(this.spinVelY) > 0.005 || Math.abs(this.spinVelX) > 0.005) {
+                this.dragYaw += this.spinVelY * dt;
+                this.dragPitch = clamp(this.dragPitch + this.spinVelX * dt, -0.78, 0.78);
+                const decay = Math.exp(-dt * 2.8);
+                this.spinVelY *= decay;
+                this.spinVelX *= decay;
+            }
+
+            // After 1.15s idle glide, wrap smoothly modulo 2π and glide home to hero angle
+            if (this.idleSinceDrag > 1.15 && Math.abs(this.spinVelY) < 0.45) {
+                const wrappedYaw = wrapAngleNearZero(this.dragYaw);
+                if (Math.abs(wrappedYaw - this.dragYaw) > 0.001) {
+                    const delta = wrappedYaw - this.dragYaw;
+                    this.dragYaw = wrappedYaw;
+                    this.yawSpring.x += delta;
+                }
+                this.dragYaw = lerp(this.dragYaw, 0, 1 - Math.exp(-dt * 2.8));
+                this.dragPitch = lerp(this.dragPitch, 0, 1 - Math.exp(-dt * 3.0));
+            }
+        }
+
+        const dragOmega = this.isDragging ? 22.0 : 8.5;
+        const smoothDragYaw = stepSpring(this.yawSpring, this.dragYaw, dragOmega, dt);
+        const smoothDragPitch = stepSpring(this.pitchSpring, this.dragPitch, dragOmega, dt);
 
         const motionMult = this.reducedMotion ? 0.14 : 1.0;
-        const idleYaw = Math.sin(elapsed * 0.62) * 0.24 * motionMult;
-        const idlePitch = Math.cos(elapsed * 0.48) * 0.075 * motionMult;
-        const idleFloatY = Math.sin(elapsed * 1.18) * 0.065 * motionMult;
+        const idleYaw = Math.sin(elapsed * 0.58) * 0.22 * motionMult;
+        const idlePitch = Math.cos(elapsed * 0.45) * 0.068 * motionMult;
+        const idleFloatY = Math.sin(elapsed * 1.15) * 0.062 * motionMult;
+        const scrollYaw = this.kind === 'hero' ? smoothScroll * 0.52 : 0;
 
-        // Scroll subtle tilt for hero stage
-        const scrollYaw = this.kind === 'hero' ? this.scrollProgress * 0.55 : 0;
-
-        // Whole Baroque portal tilts gracefully toward pointer
-        this.rootGroup.rotation.y = this.pointerX * 0.22 + this.dragRotY * 0.45 + scrollYaw * 0.35;
-        this.rootGroup.rotation.x = this.pointerY * 0.14 + this.dragRotX * 0.45;
+        // Baroque portal responds gently while heart itself spins full 360°!
+        this.rootGroup.rotation.y = px * 0.2 + Math.sin(smoothDragYaw) * 0.14 + scrollYaw * 0.32;
+        this.rootGroup.rotation.x = py * 0.13 + smoothDragPitch * 0.25;
         this.rootGroup.position.y = idleFloatY;
 
-        // Baroque golden halo counter-sways subtly in 3D space for studio depth
-        this.haloGroup.rotation.y = Math.sin(elapsed * 0.42 + 0.8) * 0.11 * motionMult - this.pointerX * 0.08;
-        this.haloGroup.rotation.x = Math.cos(elapsed * 0.36) * 0.05 * motionMult;
+        this.haloGroup.rotation.y =
+            Math.sin(elapsed * 0.4 + 0.8) * 0.1 * motionMult - px * 0.075;
+        this.haloGroup.rotation.x = Math.cos(elapsed * 0.34) * 0.048 * motionMult;
 
-        // Heart gently turns inside the Baroque ring + audio breath + heartbeat scale
         const audioScale = 1.0 + audioBreath * 0.022;
-        this.heartPivot.rotation.y = idleYaw + this.pointerX * 0.36 + this.dragRotY + scrollYaw * 0.4;
-        this.heartPivot.rotation.x = idlePitch + this.pointerY * 0.22 + this.dragRotX;
-        this.heartPivot.rotation.z = Math.sin(elapsed * 0.55) * 0.035 * motionMult;
-        this.heartPivot.scale.set(
-            0.96 * beatScaleX * audioScale,
-            0.96 * beatScaleY * audioScale,
-            0.96 * beatScaleZ * audioScale
-        );
+        const sX = 0.95 * (1.0 + (elasticScale - 1.0) * 1.08) * audioScale;
+        const sY = 0.95 * (1.0 + (elasticScale - 1.0) * 0.94) * audioScale;
+        const sZ = 0.95 * (1.0 + (elasticScale - 1.0) * 1.16) * audioScale;
 
-        // 3. Orbiting 3D Pearls & Gold Beads
+        this.heartPivot.rotation.y = idleYaw + px * 0.32 + smoothDragYaw + scrollYaw * 0.38;
+        this.heartPivot.rotation.x = idlePitch + py * 0.2 + smoothDragPitch;
+        this.heartPivot.rotation.z = Math.sin(elapsed * 0.52) * 0.03 * motionMult;
+        this.heartPivot.scale.set(sX, sY, sZ);
+
+        // 5. Orbiting 3D Pearls with Depth Shimmer
         for (let i = 0; i < this.orbiters.length; i++) {
             const o = this.orbiters[i];
             const ang = o.angle + elapsed * o.speed * motionMult;
@@ -1239,17 +1771,18 @@ class HeartStage {
             const oyBase = Math.sin(ang) * o.ry;
             const ozBase = Math.sin(ang + o.bobPhase) * o.rz;
 
-            // Tilt orbit plane in 3D
             const ct = Math.cos(o.tiltX);
             const st = Math.sin(o.tiltX);
-            o.mesh.position.set(
-                ox,
-                oyBase * ct - ozBase * st,
-                oyBase * st + ozBase * ct
-            );
+            const finalY = oyBase * ct - ozBase * st;
+            const finalZ = oyBase * st + ozBase * ct;
+            o.mesh.position.set(ox, finalY, finalZ);
+
+            // Subtle luminous shimmer as pearls pass forward through studio key light
+            const depthShimmer = 1.0 + clamp(finalZ, -0.5, 0.7) * 0.16 + Math.sin(elapsed * 2.5 + o.bobPhase) * 0.07;
+            o.mesh.scale.setScalar(o.baseRadius * depthShimmer);
         }
 
-        // 4. Update 3D Sparkle Burst particles
+        // 6. Swirling 3D Micro-Hearts & Golden Stardust Burst update
         for (let i = 0; i < this.sparkles.length; i++) {
             const sp = this.sparkles[i];
             if (!sp.active) continue;
@@ -1260,10 +1793,18 @@ class HeartStage {
                 continue;
             }
             const progress = sp.age / sp.life;
-            const drag = Math.exp(-dt * 2.2);
+            const drag = Math.exp(-dt * 2.0);
             sp.vx *= drag;
-            sp.vy = sp.vy * drag - 1.65 * dt;
+            sp.vy = sp.vy * drag - 1.45 * dt;
             sp.vz *= drag;
+
+            // Gentle helical swirl around vertical axis
+            const cosS = Math.cos(sp.swirl * dt);
+            const sinS = Math.sin(sp.swirl * dt);
+            const nvx = sp.vx * cosS - sp.vz * sinS;
+            const nvz = sp.vx * sinS + sp.vz * cosS;
+            sp.vx = nvx;
+            sp.vz = nvz;
 
             sp.mesh.position.x += sp.vx * dt;
             sp.mesh.position.y += sp.vy * dt;
@@ -1273,14 +1814,16 @@ class HeartStage {
             sp.mesh.rotation.y += sp.ry * dt;
             sp.mesh.rotation.z += sp.rz * dt;
 
-            // Quick pop-in, smooth fade-out shrink
-            const env = progress < 0.15 ? progress / 0.15 : Math.pow(1.0 - (progress - 0.15) / 0.85, 1.5);
-            sp.mesh.scale.setScalar(Math.max(0.001, sp.baseScale * env * 1.15));
+            const env =
+                progress < 0.14
+                    ? progress / 0.14
+                    : Math.pow(1.0 - (progress - 0.14) / 0.86, 1.5);
+            sp.mesh.scale.setScalar(Math.max(0.001, sp.baseScale * env * 1.18));
         }
 
-        // Gentle studio light drift for living Blender specular reflections
-        this.keyLight.position.x = 3.4 + Math.sin(elapsed * 0.45) * 0.65 * motionMult;
-        this.rimLight.position.y = 2.4 + Math.cos(elapsed * 0.52) * 0.5 * motionMult;
+        // Gentle living studio softbox drift
+        this.keyLight.position.x = 3.4 + Math.sin(elapsed * 0.42) * 0.65 * motionMult;
+        this.rimLight.position.y = 2.5 + Math.cos(elapsed * 0.48) * 0.48 * motionMult;
 
         this.renderer.render(this.scene, this.camera);
     }
@@ -1289,10 +1832,10 @@ class HeartStage {
         if (this.disposed) return;
         this.disposed = true;
         if (this._host) {
-            this._host.removeEventListener('pointermove', this._onPointerMove);
-            this._host.removeEventListener('pointerleave', this._onPointerLeave);
             this._host.removeEventListener('pointerdown', this._onPointerDown);
+            this._host.removeEventListener('pointerleave', this._onPointerLeave);
         }
+        window.removeEventListener('pointermove', this._onPointerMove);
         window.removeEventListener('pointerup', this._onPointerUp);
         window.removeEventListener('pointercancel', this._onPointerUp);
 
@@ -1308,8 +1851,8 @@ class HeartStage {
 }
 
 /* ==========================================================================
-   FLOATING 3D VELVET ROSE PETALS & GOLDEN MOTES BACKGROUND CANVAS
-   Single InstancedMesh draw call per layer for silky 60fps mobile performance
+   WIND-REACTIVE CUPPED 3D VELVET ROSE PETALS & GOLDEN STARDUST (#bg-canvas)
+   Botanical translucent crimson vein map + aerodynamic flutter + pointer vortex
    ========================================================================== */
 class AmbientPetalsStage {
     constructor(canvas, options) {
@@ -1317,10 +1860,15 @@ class AmbientPetalsStage {
         this.reducedMotion = options.reducedMotion;
         this.shared = options.shared;
         this.disposed = false;
-        this.scrollProgress = 0;
-        this.smoothScroll = 0;
-        this.pointerX = 0;
-        this.smoothPointerX = 0;
+
+        this.scrollSpring = createSpring(0);
+        this.pointerSpringX = createSpring(0);
+        this.pointerSpringY = createSpring(0);
+        this.pointerTargetX = 0;
+        this.pointerTargetY = 0;
+        this.pointerWorldX = 999;
+        this.pointerWorldY = 999;
+        this.pointerActive = 0;
 
         this.renderer = new THREE.WebGLRenderer({
             canvas,
@@ -1330,49 +1878,47 @@ class AmbientPetalsStage {
         });
         this.renderer.setClearColor(0x000000, 0);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.12;
+        this.renderer.toneMappingExposure = 1.14;
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
         this.scene = new THREE.Scene();
 
-        // Lightweight studio reflection for velvet sheen & gold motes
-        const pmrem = new THREE.PMREMGenerator(this.renderer);
-        const envScene = new RoomEnvironment();
-        this.envRT = pmrem.fromScene(envScene, 0.06);
+        this.envRT = createBlenderStudioEnvironment(this.renderer, 0.05);
         this.scene.environment = this.envRT.texture;
-        this.scene.environmentIntensity = 0.85;
-        envScene.dispose();
-        pmrem.dispose();
+        this.scene.environmentIntensity = 0.88;
 
-        this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
+        this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
         this.camera.position.set(0, 0, 9.2);
 
-        const keyLight = new THREE.DirectionalLight(0xfff4e8, 2.2);
+        const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.25);
         keyLight.position.set(4, 6, 7);
         this.scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffb8c4, 1.3);
+        const rimLight = new THREE.DirectionalLight(0xffbcc8, 1.45);
         rimLight.position.set(-5, -2, 3);
         this.scene.add(rimLight);
 
-        const ambientLight = new THREE.AmbientLight(0xfff0ec, 0.55);
+        const ambientLight = new THREE.AmbientLight(0xfff2ee, 0.58);
         this.scene.add(ambientLight);
 
         const isMobile = window.innerWidth < 768;
         this.petalCount = isMobile ? 22 : 36;
         this.moteCount = isMobile ? 16 : 26;
 
-        // 1. 3D Curved Velvet Rose Petals (InstancedMesh)
+        // 1. Botanical Translucent Crimson 3D Velvet Rose Petals
         this.petalMat = new THREE.MeshPhysicalMaterial({
             color: 0xffffff,
-            roughness: 0.56,
+            map: this.shared.petalTex,
+            roughness: 0.52,
             metalness: 0.02,
             sheen: 0.95,
-            sheenColor: new THREE.Color(0xff7f8e),
-            sheenRoughness: 0.45,
-            clearcoat: 0.18,
-            clearcoatRoughness: 0.4,
+            sheenColor: new THREE.Color(0xff8a9c),
+            sheenRoughness: 0.42,
+            clearcoat: 0.22,
+            clearcoatRoughness: 0.36,
+            emissive: new THREE.Color(0x3a0008),
+            emissiveIntensity: 0.14,
             side: THREE.DoubleSide
         });
 
@@ -1383,47 +1929,48 @@ class AmbientPetalsStage {
         );
         this.petalMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
-        const palette = [
-            new THREE.Color(0xc20616),
-            new THREE.Color(0xda0000),
-            new THREE.Color(0xb00514),
-            new THREE.Color(0xdc2638),
-            new THREE.Color(0xe87b8a)
+        // Subtle botanical shade tints multiplying the crimson vein gradient texture
+        const tints = [
+            new THREE.Color(0xffffff),
+            new THREE.Color(0xf6dfe2),
+            new THREE.Color(0xffd0d8),
+            new THREE.Color(0xebd2d6),
+            new THREE.Color(0xffe6eb)
         ];
 
         this.petals = [];
         for (let i = 0; i < this.petalCount; i++) {
-            const c = palette[i % palette.length];
-            this.petalMesh.setColorAt(i, c);
-
+            this.petalMesh.setColorAt(i, tints[i % tints.length]);
             this.petals.push({
-                x: (Math.random() - 0.5) * 13.5,
-                y: (Math.random() - 0.5) * 9.5,
+                x: (Math.random() - 0.5) * 14.0,
+                y: (Math.random() - 0.5) * 9.8,
                 z: (Math.random() - 0.5) * 5.2 - 0.6,
-                scale: 0.72 + Math.random() * 0.88,
-                fallSpeed: 0.24 + Math.random() * 0.32,
-                swayAmp: 0.4 + Math.random() * 0.65,
-                swayFreq: 0.45 + Math.random() * 0.55,
+                vx: 0,
+                vy: 0,
+                scale: 0.76 + Math.random() * 0.86,
+                fallSpeed: 0.22 + Math.random() * 0.3,
+                swayAmp: 0.48 + Math.random() * 0.72,
+                swayFreq: 0.48 + Math.random() * 0.55,
                 phase: Math.random() * Math.PI * 2,
                 rx: Math.random() * Math.PI * 2,
                 ry: Math.random() * Math.PI * 2,
                 rz: Math.random() * Math.PI * 2,
-                vrx: (Math.random() - 0.5) * 0.95,
-                vry: (Math.random() - 0.5) * 1.15,
-                vrz: (Math.random() - 0.5) * 0.75
+                vrx: (Math.random() - 0.5) * 0.85,
+                vry: (Math.random() - 0.5) * 1.05,
+                vrz: (Math.random() - 0.5) * 0.65
             });
         }
         if (this.petalMesh.instanceColor) this.petalMesh.instanceColor.needsUpdate = true;
         this.scene.add(this.petalMesh);
 
-        // 2. 3D Floating Champagne-Gold Pearl Dust Motes (InstancedMesh)
+        // 2. Floating 3D Champagne-Gold Pearl Dust Motes
         this.moteMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf4cf84,
-            metalness: 0.88,
-            roughness: 0.16,
-            clearcoat: 0.8,
-            emissive: 0x5c3c0e,
-            emissiveIntensity: 0.28
+            color: 0xf6d388,
+            metalness: 0.9,
+            roughness: 0.15,
+            clearcoat: 0.82,
+            emissive: 0x623e0e,
+            emissiveIntensity: 0.32
         });
 
         this.moteMesh = new THREE.InstancedMesh(
@@ -1436,8 +1983,8 @@ class AmbientPetalsStage {
         this.motes = [];
         for (let i = 0; i < this.moteCount; i++) {
             this.motes.push({
-                x: (Math.random() - 0.5) * 13.0,
-                y: (Math.random() - 0.5) * 9.0,
+                x: (Math.random() - 0.5) * 13.5,
+                y: (Math.random() - 0.5) * 9.2,
                 z: (Math.random() - 0.5) * 4.5 - 0.8,
                 riseSpeed: 0.08 + Math.random() * 0.14,
                 phase: Math.random() * Math.PI * 2,
@@ -1449,13 +1996,22 @@ class AmbientPetalsStage {
         this._dummy = new THREE.Object3D();
 
         this._onPointerMove = (e) => {
-            if (window.innerWidth > 0) {
-                this.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+            if (window.innerWidth > 0 && window.innerHeight > 0) {
+                const nx = (e.clientX / window.innerWidth) * 2 - 1;
+                const ny = -((e.clientY / window.innerHeight) * 2 - 1);
+                this.setExternalPointer(nx, -ny);
             }
         };
         window.addEventListener('pointermove', this._onPointerMove, { passive: true });
 
         this.resize();
+        this.renderer.compile(this.scene, this.camera);
+    }
+
+    setExternalPointer(nx, ny) {
+        this.pointerTargetX = clamp(nx, -1, 1);
+        this.pointerTargetY = clamp(-ny, -1, 1); // convert screen-down ny -> world-up Y
+        this.pointerActive = 1.0;
     }
 
     resize() {
@@ -1467,48 +2023,87 @@ class AmbientPetalsStage {
         this.camera.aspect = w / h;
         this.camera.updateProjectionMatrix();
 
-        // Compute visible world bounds at z=0 so petals wrap smoothly offscreen
         const vFov = (this.camera.fov * Math.PI) / 180;
-        this.boundY = Math.tan(vFov * 0.5) * this.camera.position.z + 1.4;
-        this.boundX = this.boundY * this.camera.aspect + 1.4;
+        this.halfViewY = Math.tan(vFov * 0.5) * this.camera.position.z;
+        this.halfViewX = this.halfViewY * this.camera.aspect;
+        this.boundY = this.halfViewY + 1.45;
+        this.boundX = this.halfViewX + 1.45;
     }
 
     update(dt, elapsed, audioPlaying, scrollProgress) {
         if (this.disposed) return;
 
-        const ease = 1 - Math.exp(-dt * 4.5);
-        this.smoothScroll = lerp(this.smoothScroll, scrollProgress, ease);
-        this.smoothPointerX = lerp(this.smoothPointerX, this.pointerX, ease);
+        const smoothScroll = stepSpring(this.scrollSpring, scrollProgress, 5.5, dt);
+        const px = stepSpring(this.pointerSpringX, this.pointerTargetX, 6.0, dt);
+        const py = stepSpring(this.pointerSpringY, this.pointerTargetY, 6.0, dt);
+        this.pointerActive = Math.max(0, this.pointerActive - dt * 0.35);
+
+        const worldCursorX = px * this.halfViewX;
+        const worldCursorY = py * this.halfViewY;
 
         const speedMult = this.reducedMotion ? 0.12 : audioPlaying ? 1.18 : 1.0;
-        const parallaxY = (this.smoothScroll - 0.5) * 1.45;
-        const breezeX = this.smoothPointerX * 0.45;
+        const parallaxY = (smoothScroll - 0.5) * 1.6;
+        const breezeX = px * 0.42;
 
         const dummy = this._dummy;
+        const windRadius = 2.65;
+        const windRadiusSq = windRadius * windRadius;
 
         for (let i = 0; i < this.petalCount; i++) {
             const p = this.petals[i];
-            p.y -= p.fallSpeed * dt * speedMult;
-            p.x += Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp * 0.24 * dt * speedMult;
-            p.x += breezeX * 0.14 * dt * speedMult;
+
+            // Coupled aerodynamic flutter: lateral glide oscillation drives realistic bank angle
+            const swayVel = Math.cos(elapsed * p.swayFreq + p.phase) * p.swayAmp;
+            const flutterLift = Math.abs(swayVel) * 0.08;
+
+            p.y -= Math.max(0.06, p.fallSpeed - flutterLift) * dt * speedMult;
+            p.x += (swayVel * 0.28 + breezeX * 0.16) * dt * speedMult;
+
+            // Gentle pointer/touch wind repulsion & swirl vortex!
+            const drawY = p.y + parallaxY * (0.48 + (p.z + 3) * 0.12);
+            if (this.pointerActive > 0.02 && !this.reducedMotion) {
+                const dx = p.x - worldCursorX;
+                const dy = drawY - worldCursorY;
+                const distSq = dx * dx + dy * dy;
+                if (distSq < windRadiusSq && distSq > 0.0004) {
+                    const dist = Math.sqrt(distSq);
+                    const falloff = (1.0 - dist / windRadius) * this.pointerActive;
+                    const invD = 1.0 / dist;
+                    // Radial push + gentle tangential vortex swirl
+                    const push = falloff * 3.8 * dt;
+                    p.vx += (dx * invD - dy * invD * 0.38) * push;
+                    p.vy += (dy * invD + dx * invD * 0.38) * push;
+                    p.rz += falloff * 2.2 * dt;
+                }
+            }
+
+            // Viscous air damping on wind velocity
+            const airDamp = Math.exp(-dt * 2.4);
+            p.vx *= airDamp;
+            p.vy *= airDamp;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
 
             p.rx += p.vrx * dt * speedMult;
-            p.ry += p.vry * dt * speedMult;
+            p.ry += (p.vry + swayVel * 0.35) * dt * speedMult;
             p.rz += p.vrz * dt * speedMult;
 
             if (p.y < -this.boundY) {
-                p.y = this.boundY + Math.random() * 1.2;
+                p.y = this.boundY + Math.random() * 1.1;
                 p.x = (Math.random() - 0.5) * this.boundX * 2;
+                p.vx = 0;
+                p.vy = 0;
             }
             if (p.x > this.boundX) p.x = -this.boundX;
             if (p.x < -this.boundX) p.x = this.boundX;
 
             dummy.position.set(
-                p.x + Math.cos(elapsed * p.swayFreq * 0.7 + p.phase) * 0.18,
-                p.y + parallaxY * (0.45 + (p.z + 3) * 0.12),
+                p.x + Math.sin(elapsed * p.swayFreq * 0.75 + p.phase) * 0.16,
+                p.y + parallaxY * (0.48 + (p.z + 3) * 0.12),
                 p.z
             );
-            dummy.rotation.set(p.rx, p.ry, p.rz);
+            // Coupled bank tilt into the sway direction
+            dummy.rotation.set(p.rx, p.ry, p.rz + swayVel * 0.25);
             dummy.scale.setScalar(p.scale);
             dummy.updateMatrix();
             this.petalMesh.setMatrixAt(i, dummy.matrix);
@@ -1524,8 +2119,8 @@ class AmbientPetalsStage {
             }
             const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 2.4 + m.phase);
             dummy.position.set(
-                m.x + Math.sin(elapsed * 0.6 + m.phase) * 0.22,
-                m.y + parallaxY * 0.65,
+                m.x + Math.sin(elapsed * 0.58 + m.phase) * 0.22,
+                m.y + parallaxY * 0.68,
                 m.z
             );
             dummy.rotation.set(elapsed * 0.6 + m.phase, elapsed * 0.8, 0);
@@ -1535,8 +2130,8 @@ class AmbientPetalsStage {
         }
         this.moteMesh.instanceMatrix.needsUpdate = true;
 
-        this.camera.position.x = this.smoothPointerX * 0.22;
-        this.camera.position.y = -parallaxY * 0.28;
+        this.camera.position.x = px * 0.24;
+        this.camera.position.y = -parallaxY * 0.3 + py * 0.12;
         this.camera.lookAt(0, -parallaxY * 0.12, 0);
 
         this.renderer.render(this.scene, this.camera);
@@ -1586,12 +2181,14 @@ const Valentime3D = (() => {
     function buildSharedResources() {
         if (sharedResources) return sharedResources;
         sharedResources = {
-            heartGeometry: createSculptedHeartGeometry(128, 56),
+            heartGeometry: createSculptedHeartGeometry(136, 60),
             miniHeartGeometry: createSculptedHeartGeometry(32, 16),
-            pearlSphereGeometry: new THREE.SphereGeometry(1, 22, 16),
+            pearlSphereGeometry: new THREE.SphereGeometry(1, 24, 18),
             sparkleGeometry: new THREE.OctahedronGeometry(1, 0),
             petalGeometry: createCurvedRosePetalGeometry(),
-            microGrainTex: createMicroGrainTexture()
+            heartMaps: createHeartPBRMaps(),
+            goldMaps: createBrushedGoldMaps(),
+            petalTex: createPetalTexture()
         };
         return sharedResources;
     }
@@ -1603,7 +2200,11 @@ const Valentime3D = (() => {
         sharedResources.pearlSphereGeometry.dispose();
         sharedResources.sparkleGeometry.dispose();
         sharedResources.petalGeometry.dispose();
-        if (sharedResources.microGrainTex) sharedResources.microGrainTex.dispose();
+        if (sharedResources.heartMaps.bumpMap) sharedResources.heartMaps.bumpMap.dispose();
+        if (sharedResources.heartMaps.roughnessMap) sharedResources.heartMaps.roughnessMap.dispose();
+        if (sharedResources.goldMaps.bumpMap) sharedResources.goldMaps.bumpMap.dispose();
+        if (sharedResources.goldMaps.roughnessMap) sharedResources.goldMaps.roughnessMap.dispose();
+        if (sharedResources.petalTex) sharedResources.petalTex.dispose();
         sharedResources = null;
     }
 
@@ -1701,12 +2302,10 @@ const Valentime3D = (() => {
                 });
             }
         } catch (err) {
-            // Graceful fallback: never crash page if GPU context creation fails
             destroy();
             return false;
         }
 
-        // Visibility gating via IntersectionObserver so off-screen 3D hearts pause GPU work
         if ('IntersectionObserver' in window) {
             const stageByEl = new Map();
             if (heroStage && heroCanvas) stageByEl.set(heroCanvas, heroStage);
@@ -1720,13 +2319,12 @@ const Valentime3D = (() => {
                             if (st) st.isVisible = entry.isIntersecting;
                         }
                     },
-                    { rootMargin: '140px 0px 140px 0px', threshold: 0.01 }
+                    { rootMargin: '160px 0px 160px 0px', threshold: 0.01 }
                 );
                 stageByEl.forEach((_, el) => intersectionObserver.observe(el));
             }
         }
 
-        // Crisp automatic resize tracking on heart portal containers
         if ('ResizeObserver' in window) {
             resizeObserver = new ResizeObserver(() => resize());
             if (heroCanvas && heroCanvas.parentElement) resizeObserver.observe(heroCanvas.parentElement);
@@ -1779,6 +2377,13 @@ const Valentime3D = (() => {
         audioPlaying = Boolean(playing);
     }
 
+    function setPointer(nx, ny) {
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+        if (bgStage) bgStage.setExternalPointer(nx, ny);
+        if (heroStage) heroStage.setExternalPointer(nx, ny);
+        if (keepsakeStage) keepsakeStage.setExternalPointer(nx, ny);
+    }
+
     function destroy() {
         stopLoop();
         document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -1824,6 +2429,7 @@ const Valentime3D = (() => {
         pulseHeart,
         setScrollProgress,
         setAudioPlaying,
+        setPointer,
         resize,
         destroy
     };
